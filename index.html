@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerações &amp; Segmentação Digital — Hub de Atividades</title>
+<style>
+  :root{
+    --bg:#eef0f4;
+    --card:#ffffff;
+    --ink:#15181d;
+    --ink-soft:#5a6270;
+    --line:#dfe3eb;
+    --accent:#2f4f8f;
+    --accent-soft:#e6ecf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+
+  header.topo{
+    background:linear-gradient(135deg,#1c2740 0%,#2f4f8f 65%,#4d6fbe 100%);
+    color:#fff;
+    padding:34px 0 30px;
+  }
+  .marca{
+    display:inline-flex;align-items:center;gap:8px;
+    font-weight:800;font-size:.9rem;margin-bottom:10px;
+    background:rgba(255,255,255,.14);padding:5px 12px;border-radius:999px;
+  }
+  .marca .ponto{
+    width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#ffd76b,#ff8a5b);
+  }
+  header.topo h1{
+    margin:0 0 8px;
+    font-size:clamp(1.45rem,4vw,2rem);
+    font-weight:800;
+    letter-spacing:-.015em;
+  }
+  header.topo p{
+    margin:0;
+    font-size:.98rem;
+    opacity:.93;
+    max-width:68ch;
+  }
+
+  main{padding:26px 0 60px}
+
+  .roteiro{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px 18px;
+    margin-bottom:20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .roteiro strong{font-size:.95rem;color:var(--ink)}
+  .roteiro span{font-size:.88rem;color:var(--ink-soft)}
+  .trilha-badges{display:flex;gap:6px;flex-wrap:wrap}
+  .trilha-badges span{
+    font-size:.76rem;font-weight:700;
+    padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);
+  }
+
+  .cards{
+    display:grid;
+    gap:18px;
+    grid-template-columns:1fr;
+  }
+  @media(min-width:820px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-top:5px solid var(--cor,var(--accent));
+    border-radius:14px;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 2px 6px rgba(0,0,0,.04);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 24px rgba(28,39,64,.1);
+  }
+
+  .card-topo{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .num{
+    font-size:.74rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#fff;
+    background:var(--cor,var(--accent));
+    padding:4px 10px;
+    border-radius:999px;
+  }
+  .icone{font-size:1.5rem;line-height:1}
+
+  .card h2{
+    margin:0 0 8px;
+    font-size:1.15rem;
+    line-height:1.3;
+    letter-spacing:-.01em;
+  }
+  .card p{
+    margin:0 0 14px;
+    font-size:.91rem;
+    color:var(--ink-soft);
+    flex:1;
+  }
+
+  .topicos{
+    margin:0 0 18px;
+    padding-left:18px;
+    font-size:.84rem;
+    color:var(--ink-soft);
+  }
+  .topicos li{margin-bottom:4px}
+
+  .btn-abrir{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    padding:11px 16px;
+    border-radius:10px;
+    background:var(--cor,var(--accent));
+    color:#fff;
+    text-decoration:none;
+    font-weight:700;
+    font-size:.92rem;
+    transition:filter .15s ease;
+  }
+  .btn-abrir:hover{filter:brightness(1.08)}
+  .btn-abrir:focus-visible{
+    outline:3px solid var(--accent-soft);
+    outline-offset:2px;
+  }
+
+  .arquivo{
+    margin-top:8px;
+    text-align:center;
+    font-size:.75rem;
+    color:var(--ink-soft);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+
+  .faixas-box{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+    margin-top:22px;
+  }
+  .faixas-box h3{
+    margin:0 0 10px;
+    font-size:.95rem;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink-soft);
+  }
+  .faixas-grid{
+    display:grid;
+    gap:8px;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  }
+  .faixa-item{
+    border:1px solid var(--line);
+    border-left:4px solid var(--cor);
+    border-radius:8px;
+    padding:8px 10px;
+    background:#fbfcff;
+  }
+  .faixa-item strong{display:block;font-size:.84rem;color:var(--ink)}
+  .faixa-item span{font-size:.76rem;color:var(--ink-soft)}
+
+  footer.rodape{
+    padding:22px 0 10px;
+    text-align:center;
+    font-size:.8rem;
+    color:var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <div class="marca"><span class="ponto"></span> Gerações &amp; Segmentação Digital</div>
+    <h1>Estudo das Gerações — Aplicações Práticas</h1>
+    <p>Explore como o contexto histórico de cada geração molda hábitos digitais, comportamento de compra e estratégias de segmentação em sistemas e plataformas web. Cada atividade abre em uma nova aba.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="roteiro" aria-label="Sequência sugerida">
+    <div>
+      <strong>Sequência sugerida para a aula:</strong>
+      <span>entenda o histórico, veja o perfil na prática e teste sua tendência geracional.</span>
+    </div>
+    <div class="trilha-badges">
+      <span>1. Linha do tempo</span>
+      <span>2. Perfil social</span>
+      <span>3. Quiz</span>
+    </div>
+  </section>
+
+  <section class="cards" aria-label="Atividades disponíveis">
+
+    <!-- 1) Linha do tempo -->
+    <article class="card" style="--cor:#2f4f8f">
+      <div class="card-topo">
+        <span class="num">Atividade 01</span>
+        <span class="icone" aria-hidden="true">🕰️</span>
+      </div>
+      <h2>Linha do Tempo das Gerações</h2>
+      <p>Panorama interativo da Geração Silenciosa até a Geração Beta: marcos históricos, tecnologia dominante, valores e forma de comunicação.</p>
+      <ul class="topicos">
+        <li>Período de 1928 a 2026</li>
+        <li>Contexto histórico e cultural</li>
+        <li>Relação com mídia e tecnologia</li>
+      </ul>
+      <a class="btn-abrir" href="geracoes-linha-do-tempo.html" target="_blank" rel="noopener noreferrer">
+        Abrir Linha do Tempo ↗
+      </a>
+      <div class="arquivo">geracoes-linha-do-tempo.html</div>
+    </article>
+
+    <!-- 2) Perfil geracional -->
+    <article class="card" style="--cor:#2f6b4f">
+      <div class="card-topo">
+        <span class="num">Atividade 02</span>
+        <span class="icone" aria-hidden="true">👤</span>
+      </div>
+      <h2>Perfil Geracional (Rede Social)</h2>
+      <p>Protótipo de rede social que adapta visual, feed e recomendações comerciais conforme a data de nascimento e permite comparar gerações lado a lado.</p>
+      <ul class="topicos">
+        <li>Identificação automática da geração</li>
+        <li>Painel de segmentação de anúncios</li>
+        <li>Comparador "a mesma loja, dois clientes"</li>
+      </ul>
+      <a class="btn-abrir" href="perfil-geracional-v2.html" target="_blank" rel="noopener noreferrer">
+        Abrir Perfil Geracional ↗
+      </a>
+      <div class="arquivo">perfil-geracional-v2.html</div>
+    </article>
+
+    <!-- 3) Quiz geracional -->
+    <article class="card" style="--cor:#7a3f8f">
+      <div class="card-topo">
+        <span class="num">Atividade 03</span>
+        <span class="icone" aria-hidden="true">🎯</span>
+      </div>
+      <h2>Quiz de Tendência Geracional</h2>
+      <p>8 perguntas sobre hábitos, compras e referências culturais para calcular seu percentual de afinidade com cada geração e comparar com sua idade.</p>
+      <ul class="topicos">
+        <li>Pontuação ponderada por hábitos</li>
+        <li>Gráfico percentual das 7 gerações</li>
+        <li>Comparação opcional com data de nascimento</li>
+      </ul>
+      <a class="btn-abrir" href="quiz-geracional.html" target="_blank" rel="noopener noreferrer">
+        Abrir Quiz Geracional ↗
+      </a>
+      <div class="arquivo">quiz-geracional.html</div>
+    </article>
+
+  </section>
+
+  <section class="faixas-box" aria-labelledby="titulo-faixas">
+    <h3 id="titulo-faixas">Faixas geracionais estudadas no material</h3>
+    <div class="faixas-grid">
+      <div class="faixa-item" style="--cor:#6b6f76">
+        <strong>Silenciosa</strong>
+        <span>1928 – 1945</span>
+      </div>
+      <div class="faixa-item" style="--cor:#8a5a00">
+        <strong>Baby Boomers</strong>
+        <span>1946 – 1964</span>
+      </div>
+      <div class="faixa-item" style="--cor:#2f6b4f">
+        <strong>Geração X</strong>
+        <span>1965 – 1980</span>
+      </div>
+      <div class="faixa-item" style="--cor:#2f4f8f">
+        <strong>Millennials (Y)</strong>
+        <span>1981 – 1996</span>
+      </div>
+      <div class="faixa-item" style="--cor:#7a3f8f">
+        <strong>Geração Z</strong>
+        <span>1997 – 2012</span>
+      </div>
+      <div class="faixa-item" style="--cor:#a83232">
+        <strong>Geração Alpha</strong>
+        <span>2013 – 2024</span>
+      </div>
+      <div class="faixa-item" style="--cor:#4a3f8f">
+        <strong>Geração Beta</strong>
+        <span>2025 – 2026</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  Protótipo didático — Desenvolvimento de Sistemas. Todos os links abrem em nova aba.
+</footer>
+
+</body>
+</html>

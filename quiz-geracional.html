@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de Tendência Geracional</title>
+<style>
+  :root{
+    --bg:#f2f0ea;
+    --card:#ffffff;
+    --ink:#161a21;
+    --ink-soft:#5b6371;
+    --line:#e1ddd2;
+    --accent:#2f4f8f;
+    --accent-soft:#e6ecf8;
+    --ok:#1f7a4d;
+    --ok-soft:#e4f4ec;
+    --err:#a83232;
+    --err-soft:#fae7e7;
+    --warn:#8a5a00;
+    --warn-soft:#fdf3dd;
+    --gold:#c2912a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:0 18px}
+
+  header.topo{
+    background:linear-gradient(135deg,#1c2740 0%,#2f4f8f 60%,#5a7ad6 100%);
+    color:#fff;padding:26px 0 22px;
+  }
+  header.topo h1{
+    margin:0 0 6px;font-size:clamp(1.3rem,4vw,1.75rem);
+    font-weight:800;letter-spacing:-.015em;
+  }
+  header.topo p{margin:0;font-size:.95rem;opacity:.94;max-width:60ch}
+  .marca{
+    display:inline-flex;align-items:center;gap:7px;
+    font-weight:800;font-size:.95rem;margin-bottom:8px;
+    background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px;
+  }
+  .marca .ponto{width:8px;height:8px;border-radius:50%;background:#ffd76b}
+
+  main{padding:24px 0 60px}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.04);
+    margin-bottom:16px;
+  }
+
+  .intro-lista{margin:0 0 14px;padding-left:20px;font-size:.94rem}
+  .intro-lista li{margin-bottom:6px}
+
+  .btn{
+    appearance:none;font:inherit;font-weight:700;font-size:.95rem;
+    padding:11px 18px;border-radius:10px;border:1.5px solid var(--accent);
+    background:var(--accent);color:#fff;cursor:pointer;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.secundario{background:#fff;color:var(--accent)}
+  .btn.secundario:hover{background:var(--accent-soft);filter:none}
+  .btn.fantasma{background:transparent;border-color:transparent;color:var(--accent);padding:10px 8px}
+  .btn.fantasma:hover{background:var(--accent-soft);filter:none}
+  .btn.mini{font-size:.82rem;padding:6px 12px;border-radius:8px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* Progresso */
+  .barra-progresso{
+    height:10px;background:#ece8dc;border-radius:999px;overflow:hidden;margin-bottom:6px;
+  }
+  .barra-progresso > div{
+    height:100%;width:0%;background:linear-gradient(90deg,#2f4f8f,#6a8ada);
+    transition:width .3s ease;
+  }
+  .progresso-txt{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:.85rem;color:var(--ink-soft);margin-bottom:16px;
+  }
+  .progresso-txt strong{color:var(--ink)}
+
+  /* Pergunta */
+  .pergunta-topo{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+  .pergunta-num{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;
+    background:var(--accent);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:.9rem;
+  }
+  .pergunta-texto{
+    font-size:1.05rem;font-weight:700;margin:0;line-height:1.35;
+  }
+  .opcoes{display:grid;gap:8px;margin:14px 0 4px}
+  .opcoes button{
+    appearance:none;font:inherit;font-size:.95rem;text-align:left;
+    padding:13px 14px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer;
+    transition:border-color .15s,background .15s,transform .05s;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .opcoes button:hover{border-color:#b8c4dd;background:#fbfcff}
+  .opcoes button:active{transform:scale(.995)}
+  .opcoes button[aria-selected="true"]{
+    border-color:var(--accent);background:var(--accent-soft);font-weight:600;
+  }
+  .opcoes .letra{
+    flex:0 0 auto;width:24px;height:24px;border-radius:6px;
+    background:#eef1f8;color:var(--accent);font-weight:800;font-size:.78rem;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:1px;
+  }
+  .opcoes button[aria-selected="true"] .letra{background:var(--accent);color:#fff}
+
+  .nav-rodape{
+    display:flex;justify-content:space-between;gap:8px;margin-top:14px;
+  }
+
+  /* Resultado */
+  .resultado-topo{
+    display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .medalhao{
+    width:74px;height:74px;border-radius:50%;
+    background:var(--cor,#2f4f8f);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.95rem;font-weight:800;text-align:center;line-height:1.1;
+    flex:0 0 auto;padding:6px;
+  }
+  .medalhao em{font-style:normal;font-size:1.4rem;display:block;font-weight:800}
+  .resultado-titulo{margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.01em}
+  .resultado-legenda{margin:2px 0 0;color:var(--ink-soft);font-size:.9rem}
+
+  .barras{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .barras li{display:grid;grid-template-columns:130px 1fr 46px;gap:10px;align-items:center;font-size:.88rem}
+  @media(max-width:480px){
+    .barras li{grid-template-columns:106px 1fr 42px;font-size:.82rem}
+  }
+  .barra-nome{font-weight:700}
+  .barra-trilha{
+    height:12px;border-radius:999px;background:#ece8dc;overflow:hidden;position:relative;
+  }
+  .barra-preench{
+    height:100%;border-radius:999px;
+    background:var(--cor,#2f4f8f);
+    transition:width .8s cubic-bezier(.2,.9,.3,1);
+    width:0%;
+  }
+  .barra-pct{text-align:right;font-weight:800;color:var(--ink)}
+  .barra-pct.top{color:var(--cor,#2f4f8f)}
+
+  .destaque{
+    border-left:4px solid var(--accent);background:#f5f8ff;
+    padding:12px 14px;border-radius:8px;font-size:.93rem;
+    margin:14px 0 0;
+  }
+  .destaque.neutro{
+    border-left-color:var(--gold);background:#fbfaf6;color:#4a3a12;
+  }
+  .destaque.frente{
+    border-left-color:var(--ok);background:var(--ok-soft);color:#145733;
+  }
+  .destaque.nostalgia{
+    border-left-color:#7a3f8f;background:#f4ebfa;color:#4a1d63;
+  }
+
+  .contraste{
+    display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:12px;
+  }
+  @media(max-width:480px){ .contraste{grid-template-columns:1fr} }
+  .contraste .bloco{
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);
+  }
+  .contraste .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:700;margin-bottom:3px}
+  .contraste .v{font-size:.92rem;font-weight:700}
+
+  .rodape-acao{
+    display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;
+  }
+
+  /* trilha */
+  .trilha{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+  .ponto-trilha{
+    width:10px;height:10px;border-radius:50%;
+    background:#d6d2c6;
+  }
+  .ponto-trilha.ativo{background:var(--accent)}
+  .ponto-trilha.respondido{background:#8fa7d6}
+
+  footer.rodape{
+    padding:24px 0 10px;text-align:center;font-size:.8rem;color:var(--ink-soft);
+  }
+
+  .oculto{display:none}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <div class="marca"><span class="ponto"></span> Cabeça de Qual Geração?</div>
+    <h1>Quiz rápido de tendência geracional</h1>
+    <p>Sem informar sua data de nascimento: só responda como você é. O sistema devolve o percentual de afinidade com cada geração — e mostra se sua cabeça está à frente do seu tempo, ou se vive uma nostalgia de uma época que talvez você nem tenha conhecido.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ======================= TELA INICIAL ======================= -->
+  <section class="card" id="tela-inicio">
+    <h2 style="margin:0 0 8px;font-size:1.15rem">Como funciona</h2>
+    <ul class="intro-lista">
+      <li>São <strong>8 perguntas rapidinhas</strong> sobre hábitos, referências e estilo.</li>
+      <li>Cada resposta dá <strong>peso para uma ou mais gerações</strong>. No final, o sistema soma e devolve um percentual.</li>
+      <li>Não existe "resposta certa": existe resposta <em>mais sua</em>. Uma opção sozinha não define nada.</li>
+      <li>Resultado, histórico e última tentativa ficam salvos <strong>somente neste navegador</strong>.</li>
+      <li>Depois, se você quiser, pode informar a <strong>data de nascimento</strong> — só para comparar "minha geração pela data" x "minha geração pela cabeça".</li>
+    </ul>
+    <div class="acoes">
+      <button class="btn" id="btn-comecar" type="button">Começar o quiz</button>
+      <button class="btn fantasma" id="btn-ver-anterior" type="button" disabled>Ver meu último resultado</button>
+    </div>
+  </section>
+
+  <!-- ======================= TELA DE PERGUNTA ======================= -->
+  <section class="card oculto" id="tela-pergunta" aria-live="polite">
+    <div class="trilha" id="trilha" aria-hidden="true"></div>
+    <div class="barra-progresso"><div id="prog-preench"></div></div>
+    <div class="progresso-txt">
+      <span>Pergunta <strong id="prog-atual">1</strong> de <strong>8</strong></span>
+      <span id="prog-restante"></span>
+    </div>
+
+    <div class="pergunta-topo">
+      <div class="pergunta-num" id="p-num">1</div>
+      <h2 class="pergunta-texto" id="p-texto">—</h2>
+    </div>
+
+    <div class="opcoes" id="p-opcoes" role="listbox" aria-label="Opções de resposta"></div>
+
+    <div class="nav-rodape">
+      <button class="btn secundario" id="btn-voltar" type="button">Voltar</button>
+      <button class="btn" id="btn-avancar" type="button" disabled>Próxima</button>
+    </div>
+  </section>
+
+  <!-- ======================= TELA DE RESULTADO ======================= -->
+  <section class="card oculto" id="tela-resultado">
+    <div class="resultado-topo">
+      <div class="medalhao" id="medalhao" aria-hidden="true"><em>--</em></div>
+      <div>
+        <h2 class="resultado-titulo" id="r-titulo">Sua cabeça é...</h2>
+        <p class="resultado-legenda" id="r-legenda">—</p>
+      </div>
+    </div>
+
+    <h3 style="margin:0 0 8px;font-size:.95rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)">Seu percentual de afinidade</h3>
+    <ul class="barras" id="r-barras"></ul>
+
+    <div class="destaque" id="r-destaque"></div>
+
+    <!-- Comparação com data de nascimento -->
+    <div class="destaque neutro" id="r-comparacao"></div>
+
+    <div class="rodape-acao">
+      <button class="btn" id="btn-refazer" type="button">Refazer o quiz</button>
+      <button class="btn secundario" id="btn-inicio-resultado" type="button">Tela inicial</button>
+      <button class="btn fantasma" id="btn-limpar-tudo" type="button">Apagar tudo</button>
+    </div>
+    <p style="font-size:.8rem;color:var(--ink-soft);margin-top:14px">
+      Este quiz é recreativo e didático. "Tendência geracional" é um atalho de conversa — não uma medida científica. Serve para discutir como hábitos e referências dialogam com o marketing e com a segmentação.
+    </p>
+  </section>
+
+  <!-- ======================= TELA DE RESULTADO ANTERIOR ======================= -->
+  <section class="card oculto" id="tela-anterior">
+    <h2 style="margin:0 0 6px;font-size:1.15rem">Seu último resultado</h2>
+    <p style="color:var(--ink-soft);font-size:.9rem;margin:0 0 12px" id="ant-data">—</p>
+    <div id="ant-conteudo"></div>
+    <div class="rodape-acao">
+      <button class="btn" id="btn-refazer-de-anterior" type="button">Refazer o quiz</button>
+      <button class="btn secundario" id="btn-voltar-inicio" type="button">Voltar à tela inicial</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  Protótipo didático — Desenvolvimento de Sistemas. Dados apenas no seu navegador.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ======================= BANCO DE GERAÇÕES ======================= */
+
+  var geracoes = [
+    { id:"silenciosa", nome:"Geração Silenciosa", curto:"Silenciosa", cor:"#6b6f76" },
+    { id:"boomers", nome:"Baby Boomers", curto:"Boomers", cor:"#8a5a00" },
+    { id:"x", nome:"Geração X", curto:"Geração X", cor:"#2f6b4f" },
+    { id:"y", nome:"Geração Y / Millennials", curto:"Millennials", cor:"#2f4f8f" },
+    { id:"z", nome:"Geração Z / Zoomers", curto:"Geração Z", cor:"#7a3f8f" },
+    { id:"alpha", nome:"Geração Alpha", curto:"Alpha", cor:"#a83232" },
+    { id:"beta", nome:"Geração Beta", curto:"Beta", cor:"#4a3f8f" }
+  ];
+
+  function nomeGer(id){
+    for(var i=0;i<geracoes.length;i++) if(geracoes[i].id === id) return geracoes[i].nome;
+    return id;
+  }
+  function curtoGer(id){
+    for(var i=0;i<geracoes.length;i++) if(geracoes[i].id === id) return geracoes[i].curto;
+    return id;
+  }
+  function corGer(id){
+    for(var i=0;i<geracoes.length;i++) if(geracoes[i].id === id) return geracoes[i].cor;
+    return "#2f4f8f";
+  }
+
+  /* Faixa de nascimento — usada só na comparação final ("o que a data diz"). */
+  var faixas = {
+    silenciosa:{de:1928, ate:1945},
+    boomers:{de:1946, ate:1964},
+    x:{de:1965, ate:1980},
+    y:{de:1981, ate:1996},
+    z:{de:1997, ate:2012},
+    alpha:{de:2013, ate:2024},
+    beta:{de:2025, ate:2026}
+  };
+
+  function porAno(ano){
+    var ids = ["silenciosa","boomers","x","y","z","alpha","beta"];
+    for(var i=0;i<ids.length;i++){
+      var f = faixas[ids[i]];
+      if(ano >= f.de && ano <= f.ate) return ids[i];
+    }
+    return null;
+  }
+
+  /* ======================= PERGUNTAS E PESOS ======================= */
+
+  var perguntas = [
+    {
+      texto:"Quando você quer saber de alguma coisa, sua primeira parada é...",
+      opcoes:[
+        { letra:"A", texto:"Pergunto em voz alta para a assistente de voz ou para o ChatGPT", pesos:{ beta:3, alpha:2, z:1 } },
+        { letra:"B", texto:"Abro o TikTok e espero o algoritmo me explicar em 30 segundos", pesos:{ z:3, alpha:1 } },
+        { letra:"C", texto:"Faço uma busca no Google e comparo em três sites", pesos:{ y:3, x:2, z:1 } },
+        { letra:"D", texto:"Ligo para alguém de confiança ou recorro ao meu caderninho", pesos:{ silenciosa:3, boomers:2 } }
+      ]
+    },
+    {
+      texto:"Qual dessas cenas combina mais com a sua sexta à noite?",
+      opcoes:[
+        { letra:"A", texto:"Um episódio da série favorita no streaming, sem pressa para terminar", pesos:{ y:3, z:2 } },
+        { letra:"B", texto:"Um clássico dos anos 80 ou 90 no canal a cabo ou em DVD guardado", pesos:{ x:3, boomers:1 } },
+        { letra:"C", texto:"Vídeo do YouTube sobre jogos ou desenho animado (às vezes com os pais)", pesos:{ alpha:3, beta:1 } },
+        { letra:"D", texto:"Um bom filme na TV aberta, com pipoca e a família na sala", pesos:{ boomers:3, silenciosa:2 } }
+      ]
+    },
+    {
+      texto:"Quando você ouve música, sua principal forma de descobrir é...",
+      opcoes:[
+        { letra:"A", texto:"Playlist feita por IA, baseada no meu histórico", pesos:{ beta:3, alpha:2, z:1 } },
+        { letra:"B", texto:"Feed de vídeos curtos, dancinhas e sons em alta", pesos:{ z:3, alpha:1 } },
+        { letra:"C", texto:"Rádio, playlist de streaming ou indicação de amigo no WhatsApp", pesos:{ y:3, x:2 } },
+        { letra:"D", texto:"Disco físico, vinil, CD, ou o velho costume de esperar tocar na rádio para gravar", pesos:{ silenciosa:3, boomers:2 } }
+      ]
+    },
+    {
+      texto:"Seu jeito de comprar coisa nova é...",
+      opcoes:[
+        { letra:"A", texto:"Vi no vídeo curto, cliquei no link e paguei pelo Pix em dois toques", pesos:{ z:3, y:1 } },
+        { letra:"B", texto:"Pesquisei preço, li avaliação, vi o passo a passo e fechei no cartão", pesos:{ x:3, y:2 } },
+        { letra:"C", texto:"Fui na loja física, olhei com calma e conversei com o vendedor", pesos:{ boomers:3, silenciosa:2 } },
+        { letra:"D", texto:"Pedi para o adulto responsável comprar (ou ele decidiu por mim)", pesos:{ alpha:3, beta:2 } }
+      ]
+    },
+    {
+      texto:"Qual é o tipo de mensagem que você manda mais no dia a dia?",
+      opcoes:[
+        { letra:"A", texto:"Áudio no WhatsApp com o celular encostado no ouvido e voz alta", pesos:{ boomers:3, x:2 } },
+        { letra:"B", texto:"Sticker, meme, reação curta em vídeo e emoji em excesso", pesos:{ z:3, alpha:2 } },
+        { letra:"C", texto:"Mensagem digitada, com revisão e 'por favor', 'obrigado'", pesos:{ silenciosa:3, x:2, y:1 } },
+        { letra:"D", texto:"Comando na assistente de voz ou no speaker: 'manda recado para a família'", pesos:{ beta:3, alpha:2 } }
+      ]
+    },
+    {
+      texto:"Se um anúncio aparecer para você, ele precisa ter...",
+      opcoes:[
+        { letra:"A", texto:"Ator famoso, produto garantido, 'é bom mesmo, minha filha'", pesos:{ silenciosa:3, boomers:2 } },
+        { letra:"B", texto:"Prova de uso: tutorial, comparação, antes e depois", pesos:{ x:3, y:2 } },
+        { letra:"C", texto:"Propósito, bastidor, rosto de gente comum, humor leve", pesos:{ y:3, z:1 } },
+        { letra:"D", texto:"Vídeo curto ou aviso transparente com causa ambiental e uso claro de IA", pesos:{ beta:3, alpha:2, z:2 } }
+      ]
+    },
+    {
+      texto:"Em que momento a sua cabeça costuma pensar em coisas de trabalho ou de futuro?",
+      opcoes:[
+        { letra:"A", texto:"Já estou resolvendo isso agora — nas contas ou nas aulas técnicas", pesos:{ x:2, y:2, z:2 } },
+        { letra:"B", texto:"Isso é coisa para meus pais ainda; eu aprendo brincando", pesos:{ alpha:3, beta:2 } },
+        { letra:"C", texto:"Já tenho carreira encaminhada; penso em estabilidade e saúde", pesos:{ boomers:3, x:2 } },
+        { letra:"D", texto:"Prefiro rotina tranquila, segurança e poupar sem pressa", pesos:{ silenciosa:3, boomers:1 } }
+      ]
+    },
+    {
+      texto:"Qual dessas frases soa mais como você?",
+      opcoes:[
+        { letra:"A", texto:"'Isso que vocês chamam de novidade, eu vi nascer.'", pesos:{ x:3, boomers:2 } },
+        { letra:"B", texto:"'Meu filho de 5 anos já desbloqueia o tablet sozinho.'", pesos:{ y:3, boomers:1 } },
+        { letra:"C", texto:"'Vou gravar um vídeo de 15 segundos, viralizar e depois a gente vê.'", pesos:{ z:3, alpha:1 } },
+        { letra:"D", texto:"'Já pedi para a assistente de IA e ela organizou tudo para mim.'", pesos:{ beta:3, alpha:2 } }
+      ]
+    }
+  ];
+
+  /* ======================= PERSISTÊNCIA ======================= */
+
+  var CHAVE = "quiz-geracional-v1";
+
+  function salvar(obj){
+    try{ localStorage.setItem(CHAVE, JSON.stringify(obj)); return true; }
+    catch(e){ return false; }
+  }
+  function ler(){
+    try{
+      var s = localStorage.getItem(CHAVE);
+      return s ? JSON.parse(s) : null;
+    }catch(e){ return null; }
+  }
+  function apagar(){
+    try{ localStorage.removeItem(CHAVE); }catch(e){}
+  }
+
+  /* ======================= ESTADO DO QUIZ ======================= */
+
+  var estado = {
+    passo:0,
+    respostas:[],
+    nasc:""
+  };
+
+  var ultimoResultado = null;
+
+  /* ======================= CÁLCULO ======================= */
+
+  function calcularResultado(respostas){
+    var pontos = {};
+    geracoes.forEach(function(g){ pontos[g.id] = 0; });
+
+    respostas.forEach(function(idx, i){
+      if(idx === null || idx === undefined) return;
+      var op = perguntas[i].opcoes[idx];
+      if(!op || !op.pesos) return;
+      Object.keys(op.pesos).forEach(function(gid){
+        pontos[gid] += op.pesos[gid];
+      });
+    });
+
+    var total = 0;
+    Object.keys(pontos).forEach(function(k){ total += pontos[k]; });
+
+    var pct = {};
+    geracoes.forEach(function(g){
+      pct[g.id] = total > 0 ? (pontos[g.id] / total) * 100 : 0;
+    });
+
+    var ordem = geracoes.map(function(g){ return g.id; })
+      .sort(function(a,b){ return pct[b] - pct[a]; });
+
+    return {
+      pts:pontos,
+      pct:pct,
+      ordem:ordem,
+      topo:ordem[0],
+      segundo:ordem[1],
+      total:total
+    };
+  }
+
+  /* ======================= NAVEGAÇÃO ======================= */
+
+  function mostrarTela(id){
+    ["tela-inicio","tela-pergunta","tela-resultado","tela-anterior"].forEach(function(t){
+      var el = document.getElementById(t);
+      if(el) el.classList.toggle("oculto", t !== id);
+    });
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  function montarTrilha(){
+    var trilha = document.getElementById("trilha");
+    trilha.innerHTML = "";
+    for(var i=0;i<perguntas.length;i++){
+      var d = document.createElement("span");
+      d.className = "ponto-trilha";
+      if(i === estado.passo) d.classList.add("ativo");
+      else if(estado.respostas[i] !== undefined && estado.respostas[i] !== null) d.classList.add("respondido");
+      trilha.appendChild(d);
+    }
+  }
+
+  function renderPergunta(){
+    var p = perguntas[estado.passo];
+    document.getElementById("p-num").textContent = (estado.passo + 1);
+    document.getElementById("p-texto").textContent = p.texto;
+    document.getElementById("prog-atual").textContent = (estado.passo + 1);
+    var faltam = perguntas.length - estado.passo - 1;
+    document.getElementById("prog-restante").textContent =
+      faltam === 0 ? "Última pergunta" : (faltam + " restante" + (faltam === 1 ? "" : "s"));
+
+    var pctBarra = Math.round(((estado.passo + 1) / perguntas.length) * 100);
+    document.getElementById("prog-preench").style.width = pctBarra + "%";
+
+    var opts = document.getElementById("p-opcoes");
+    opts.innerHTML = "";
+    p.opcoes.forEach(function(o, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role","option");
+      b.setAttribute("data-idx", i);
+      var sel = estado.respostas[estado.passo] === i;
+      b.setAttribute("aria-selected", sel ? "true" : "false");
+      b.innerHTML = '<span class="letra">' + escapar(o.letra) + '</span><span>' + escapar(o.texto) + '</span>';
+      b.addEventListener("click", function(){
+        estado.respostas[estado.passo] = i;
+        Array.prototype.slice.call(opts.children).forEach(function(c){
+          c.setAttribute("aria-selected", "false");
+        });
+        b.setAttribute("aria-selected", "true");
+        document.getElementById("btn-avancar").disabled = false;
+      });
+      opts.appendChild(b);
+    });
+
+    document.getElementById("btn-voltar").disabled = (estado.passo === 0);
+    document.getElementById("btn-avancar").disabled = (estado.respostas[estado.passo] === undefined || estado.respostas[estado.passo] === null);
+    document.getElementById("btn-avancar").textContent =
+      (estado.passo === perguntas.length - 1) ? "Ver resultado" : "Próxima";
+
+    montarTrilha();
+  }
+
+  /* ======================= RENDER RESULTADO ======================= */
+
+  function escapar(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function montarBarras(res){
+    var html = "";
+    res.ordem.forEach(function(id, i){
+      var pct = res.pct[id];
+      var cor = corGer(id);
+      var isTop = (i === 0);
+      html += '<li>';
+      html += '<span class="barra-nome" style="color:' + cor + '">' + escapar(curtoGer(id)) + '</span>';
+      html += '<span class="barra-trilha"><span class="barra-preench" data-pct="' + pct.toFixed(1) + '" style="--cor:' + cor + '"></span></span>';
+      html += '<span class="barra-pct' + (isTop ? " top" : "") + '" style="--cor:' + cor + '">' + pct.toFixed(0) + '%</span>';
+      html += '</li>';
+    });
+    return html;
+  }
+
+  function animarBarras(seletor){
+    Array.prototype.slice.call(document.querySelectorAll(seletor))
+      .forEach(function(el){
+        var p = el.getAttribute("data-pct");
+        setTimeout(function(){ el.style.width = p + "%"; }, 60);
+      });
+  }
+
+  function textoDestaque(res){
+    var topo = res.topo;
+    var seg = res.segundo;
+    var pctTopo = res.pct[topo];
+    var pctSeg = res.pct[seg];
+    var dif = pctTopo - pctSeg;
+
+    var frases = {
+      silenciosa:"Sua cabeça tem um pé no tempo em que resposta se dava com calma e a palavra valia mais que o clique.",
+      boomers:"Você guarda o gosto pelo gesto largo, pela conversa frente a frente e pelo valor da experiência.",
+      x:"O seu jeito é de quem resolve, não reclama e lê o manual antes de apertar o botão.",
+      y:"Você equilibra o analógico e o digital — sabe pesquisar, sabe conversar, sabe reclamar em e-mail bem escrito.",
+      z:"Seu metabolismo é vertical: vídeo curto, causa ambiental, voz própria e 'isso não me representa' na ponta da língua.",
+      alpha:"Sua cabeça funciona por toque, voz e vídeo. Tela é extensão natural — e o algoritmo é uma segunda língua.",
+      beta:"Você já raciocina no mundo em que IA e agenda climática são o fundo da cena."
+    };
+
+    var msg = frases[topo] || "";
+    if(dif < 8){
+      msg += " Ficou muito perto de " + curtoGer(seg) + " — você é uma mistura bem equilibrada, e isso é comum.";
+    } else if(dif < 20){
+      msg += " Há um traço de " + curtoGer(seg) + " aí dentro, com uma leve inclinação para " + curtoGer(topo) + ".";
+    } else {
+      msg += " " + curtoGer(topo) + " é bem marcante nas suas respostas.";
+    }
+
+    return msg;
+  }
+
+  function gerarDadosComparacao(res, nascISO){
+    if(!nascISO) return { html:"", classe:"neutro" };
+    var ano = parseInt(nascISO.substring(0,4), 10);
+    if(isNaN(ano)) return { html:"", classe:"neutro" };
+    var gData = porAno(ano);
+    if(!gData){
+      return {
+        html:'<strong>Data fora das faixas estudadas (1928–2026).</strong> A comparação não se aplica.',
+        classe:"neutro"
+      };
+    }
+
+    var gCabeca = res.topo;
+    var pctCabeca = res.pct[gCabeca];
+    var pctData = res.pct[gData];
+
+    var textos = {
+      igual: '<strong>Bateu!</strong> Pela data de nascimento você seria ' + escapar(nomeGer(gData)) + ', e pela cabeça também. Coerência total.',
+      frente: '<strong>Você está à frente do seu tempo.</strong> A data de nascimento aponta ' + escapar(nomeGer(gData)) +
+        ', mas sua cabeça tende para ' + escapar(nomeGer(gCabeca)) + '. A afinidade com ' + escapar(curtoGer(gCabeca)) + ' ficou em ' + pctCabeca.toFixed(0) +
+        '%, enquanto ' + escapar(curtoGer(gData)) + ' (a sua faixa) ficou em ' + pctData.toFixed(0) + '%.',
+      nostalgia: '<strong>Você vive uma nostalgia!</strong> Pela data, seria ' + escapar(nomeGer(gData)) +
+        ', mas sua cabeça puxa para ' + escapar(nomeGer(gCabeca)) + '. Você tem ' + pctCabeca.toFixed(0) +
+        '% de afinidade com ' + escapar(curtoGer(gCabeca)) + ' — talvez referências de uma época que você nem viveu, ou um jeito que parece "mais experiente" do que o calendário sugere.'
+    };
+
+    var posicao = {};
+    ["silenciosa","boomers","x","y","z","alpha","beta"].forEach(function(id, i){ posicao[id] = i; });
+
+    var posData = posicao[gData];
+    var posCabeca = posicao[gCabeca];
+
+    var chave = "igual";
+    var classe = "neutro";
+    if(posCabeca > posData){ chave = "frente"; classe = "frente"; }
+    else if(posCabeca < posData){ chave = "nostalgia"; classe = "nostalgia"; }
+
+    var blocos = '';
+    blocos += '<div class="contraste">';
+    blocos += '<div class="bloco"><div class="k">Pela sua data</div><div class="v">' + escapar(nomeGer(gData)) + '</div></div>';
+    blocos += '<div class="bloco"><div class="k">Pela sua cabeça</div><div class="v">' + escapar(nomeGer(gCabeca)) + ' · ' + pctCabeca.toFixed(0) + '%</div></div>';
+    blocos += '</div>';
+
+    return { html: textos[chave] + blocos, classe: classe };
+  }
+
+  function renderPainelComparacao(res){
+    var comparacao = document.getElementById("r-comparacao");
+    if(estado.nasc){
+      var info = gerarDadosComparacao(res, estado.nasc);
+      comparacao.className = "destaque " + info.classe;
+      comparacao.innerHTML = info.html +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+          '<button class="btn secundario mini" id="btn-alterar-nasc" type="button">Alterar data</button>' +
+          '<button class="btn fantasma mini" id="btn-remover-nasc" type="button">Remover data</button>' +
+        '</div>';
+      document.getElementById("btn-alterar-nasc").addEventListener("click", function(){
+        mostrarFormComparacao(res, estado.nasc);
+      });
+      document.getElementById("btn-remover-nasc").addEventListener("click", function(){
+        estado.nasc = "";
+        salvarEstado();
+        renderPainelComparacao(res);
+      });
+    } else {
+      mostrarFormComparacao(res, "");
+    }
+  }
+
+  function mostrarFormComparacao(res, valorAtual){
+    var comparacao = document.getElementById("r-comparacao");
+    comparacao.className = "destaque neutro";
+    comparacao.innerHTML =
+      '<strong>Quer comparar com a sua data de nascimento?</strong> ' +
+      'É opcional. Se quiser, informe abaixo — serve só para você ver se sua cabeça está à frente ou atrás do calendário.' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '<input type="date" id="in-nasc" min="1900-01-01" max="2026-12-31" value="' + escapar(valorAtual || "") + '" ' +
+          'style="font:inherit;padding:8px 10px;border:1.5px solid #d6c9a0;border-radius:8px;background:#fff">' +
+        '<button class="btn secundario" id="btn-comparar" type="button">Comparar</button>' +
+      '</div>';
+    document.getElementById("btn-comparar").addEventListener("click", function(){
+      var v = document.getElementById("in-nasc").value;
+      if(!v){ alert("Escolha uma data para comparar."); return; }
+      estado.nasc = v;
+      salvarEstado();
+      renderPainelComparacao(res);
+    });
+  }
+
+  function renderResultado(){
+    var res = calcularResultado(estado.respostas);
+    ultimoResultado = res;
+
+    var medalhao = document.getElementById("medalhao");
+    medalhao.style.setProperty("--cor", corGer(res.topo));
+    medalhao.innerHTML = '<em>' + res.pct[res.topo].toFixed(0) + '%</em>' + escapar(curtoGer(res.topo));
+
+    document.getElementById("r-titulo").textContent = "Sua cabeça é " + nomeGer(res.topo) + ".";
+    document.getElementById("r-legenda").textContent =
+      "Afinidade de " + res.pct[res.topo].toFixed(0) + "% — a maior entre as sete gerações comparadas.";
+
+    document.getElementById("r-barras").innerHTML = montarBarras(res);
+    document.getElementById("r-destaque").innerHTML = textoDestaque(res);
+
+    renderPainelComparacao(res);
+
+    mostrarTela("tela-resultado");
+    animarBarras("#r-barras .barra-preench");
+
+    salvarEstado();
+    atualizarBotaoAnterior();
+  }
+
+  /* ======================= ESTADO PERSISTENTE ======================= */
+
+  function salvarEstado(){
+    var pacote = {
+      nasc: estado.nasc || "",
+      ultimo: ultimoResultado ? {
+        ordem: ultimoResultado.ordem,
+        pct: ultimoResultado.pct,
+        topo: ultimoResultado.topo,
+        total: ultimoResultado.total,
+        quando: Date.now(),
+        nasc: estado.nasc || ""
+      } : null
+    };
+    salvar(pacote);
+  }
+
+  /* ======================= TELA "ÚLTIMO RESULTADO" ======================= */
+
+  function formatarDataHora(ts){
+    try{
+      var d = new Date(ts);
+      var dia = ("0" + d.getDate()).slice(-2);
+      var mes = ("0" + (d.getMonth() + 1)).slice(-2);
+      var ano = d.getFullYear();
+      var h = ("0" + d.getHours()).slice(-2);
+      var m = ("0" + d.getMinutes()).slice(-2);
+      return dia + "/" + mes + "/" + ano + " às " + h + "h" + m;
+    }catch(e){ return "—"; }
+  }
+
+  function renderUltimo(){
+    var dados = ler();
+    if(!dados || !dados.ultimo){
+      document.getElementById("ant-conteudo").innerHTML =
+        '<p class="nota">Nenhum resultado salvo neste navegador. Faça o quiz primeiro.</p>';
+      document.getElementById("ant-data").textContent = "—";
+      return;
+    }
+    var u = dados.ultimo;
+    var resFake = {
+      ordem:u.ordem,
+      pct:u.pct,
+      topo:u.topo,
+      segundo:u.ordem[1],
+      total:u.total
+    };
+
+    document.getElementById("ant-data").textContent = "Feito em " + formatarDataHora(u.quando);
+
+    var medalhao = '<div class="medalhao" style="--cor:' + corGer(resFake.topo) + '">' +
+      '<em>' + resFake.pct[resFake.topo].toFixed(0) + '%</em>' + escapar(curtoGer(resFake.topo)) + '</div>';
+    var html = '';
+    html += '<div class="resultado-topo">' + medalhao + '<div>' +
+      '<h2 class="resultado-titulo">' + escapar(nomeGer(resFake.topo)) + '</h2>' +
+      '<p class="resultado-legenda">Último resultado guardado neste navegador.</p>' +
+      '</div></div>';
+    html += '<ul class="barras" id="ant-barras">' + montarBarras(resFake) + '</ul>';
+
+    if(dados.nasc){
+      var info = gerarDadosComparacao(resFake, dados.nasc);
+      html += '<div class="destaque ' + info.classe + '">' + info.html + '</div>';
+    }
+
+    document.getElementById("ant-conteudo").innerHTML = html;
+    animarBarras("#ant-barras .barra-preench");
+  }
+
+  /* ======================= FLUXO DO QUIZ ======================= */
+
+  function iniciarQuiz(){
+    estado.passo = 0;
+    estado.respostas = new Array(perguntas.length);
+    mostrarTela("tela-pergunta");
+    renderPergunta();
+  }
+
+  document.getElementById("btn-comecar").addEventListener("click", iniciarQuiz);
+  document.getElementById("btn-refazer").addEventListener("click", iniciarQuiz);
+  document.getElementById("btn-refazer-de-anterior").addEventListener("click", iniciarQuiz);
+
+  document.getElementById("btn-voltar").addEventListener("click", function(){
+    if(estado.passo > 0){
+      estado.passo--;
+      renderPergunta();
+    }
+  });
+
+  document.getElementById("btn-avancar").addEventListener("click", function(){
+    if(estado.respostas[estado.passo] === undefined || estado.respostas[estado.passo] === null) return;
+    if(estado.passo < perguntas.length - 1){
+      estado.passo++;
+      renderPergunta();
+    } else {
+      renderResultado();
+    }
+  });
+
+  document.getElementById("btn-ver-anterior").addEventListener("click", function(){
+    renderUltimo();
+    mostrarTela("tela-anterior");
+  });
+
+  document.getElementById("btn-voltar-inicio").addEventListener("click", function(){
+    mostrarTela("tela-inicio");
+  });
+
+  document.getElementById("btn-inicio-resultado").addEventListener("click", function(){
+    mostrarTela("tela-inicio");
+  });
+
+  document.getElementById("btn-limpar-tudo").addEventListener("click", function(){
+    if(!confirm("Apagar resultado e data salvos neste navegador?")) return;
+    apagar();
+    estado.nasc = "";
+    ultimoResultado = null;
+    mostrarTela("tela-inicio");
+    atualizarBotaoAnterior();
+  });
+
+  function atualizarBotaoAnterior(){
+    var dados = ler();
+    var btn = document.getElementById("btn-ver-anterior");
+    btn.disabled = !(dados && dados.ultimo);
+  }
+
+  /* ======================= INICIALIZAÇÃO ======================= */
+
+  (function init(){
+    var dados = ler();
+    if(dados){
+      estado.nasc = dados.nasc || "";
+    }
+    atualizarBotaoAnterior();
+    mostrarTela("tela-inicio");
+  })();
+
+})();
+</script>
+</body>
+</html>

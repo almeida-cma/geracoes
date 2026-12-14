@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil Geracional — Protótipo de Rede Social</title>
+<style>
+  :root{
+    --bg:#eef0f4;
+    --card:#ffffff;
+    --ink:#15181d;
+    --ink-soft:#5a6270;
+    --line:#dfe3eb;
+    --accent:#2f4f8f;
+    --accent-soft:#e6ecf8;
+    --ok:#1f7a4d;
+    --ok-soft:#e4f4ec;
+    --err:#a83232;
+    --err-soft:#fae7e7;
+    --warn:#8a5a00;
+    --warn-soft:#fdf3dd;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+  header.topo{
+    background:linear-gradient(135deg,#1c2740 0%,#2f4f8f 65%,#4d6fbe 100%);
+    color:#fff;
+    padding:20px 0 18px;
+  }
+  header.topo h1{margin:0 0 4px;font-size:clamp(1.15rem,3.4vw,1.55rem);font-weight:800;letter-spacing:-.01em}
+  header.topo p{margin:0;font-size:.9rem;opacity:.92;max-width:75ch}
+
+  .barra-topo{
+    display:flex;gap:10px;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;margin-top:14px;
+  }
+  .marca{
+    display:flex;align-items:center;gap:8px;font-weight:800;font-size:1rem;
+  }
+  .marca .bolinha{
+    width:22px;height:22px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#ffd76b,#ff8a5b);
+  }
+  .barra-topo small{font-weight:400;opacity:.85;font-size:.82rem}
+
+  main{padding:22px 0 60px}
+
+  .layout{
+    display:grid;
+    gap:16px;
+    grid-template-columns:1fr;
+  }
+  @media(min-width:900px){
+    .layout{grid-template-columns:340px 1fr;align-items:start}
+  }
+
+  .cartao{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  .cartao + .cartao{margin-top:16px}
+  .cartao h2{margin:0 0 12px;font-size:1.02rem;letter-spacing:-.01em}
+  .cartao h3{margin:0 0 8px;font-size:.92rem}
+
+  .campo{margin-bottom:12px}
+  .campo label{display:block;font-size:.82rem;font-weight:700;color:var(--ink-soft);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+  .campo input, .campo select, .campo textarea{
+    width:100%;
+    font:inherit;
+    padding:9px 11px;
+    border:1.5px solid var(--line);
+    border-radius:9px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .campo input:focus, .campo select:focus, .campo textarea:focus{
+    outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .campo .dica{font-size:.78rem;color:var(--ink-soft);margin-top:4px}
+
+  .linha-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    appearance:none;font:inherit;font-size:.8rem;
+    padding:6px 11px;border-radius:999px;border:1.5px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer;
+  }
+  .chip:hover{border-color:#b9c4dd;background:#fbfcff}
+  .chip[aria-pressed="true"]{
+    background:var(--accent);color:#fff;border-color:var(--accent);
+  }
+
+  .acoes-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .btn{
+    appearance:none;font:inherit;font-weight:700;font-size:.9rem;
+    padding:10px 16px;border-radius:9px;border:1.5px solid var(--accent);
+    background:var(--accent);color:#fff;cursor:pointer;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.secundario{background:#fff;color:var(--accent)}
+  .btn.secundario:hover{background:var(--accent-soft);filter:none}
+  .btn.fantasma{background:transparent;border-color:transparent;color:var(--accent);padding:10px 8px}
+  .btn.fantasma:hover{background:var(--accent-soft);filter:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
+  /* Perfil social */
+  .perfil-capa{
+    height:96px;border-radius:12px 12px 0 0;
+    background:linear-gradient(120deg,var(--cor,#2f4f8f),color-mix(in srgb,var(--cor,#2f4f8f) 55%, #ffffff 45%));
+    position:relative;
+  }
+  .perfil-cabecalho{
+    background:var(--card);border:1px solid var(--line);border-top:0;
+    border-radius:0 0 12px 12px;padding:0 16px 14px;position:relative;
+  }
+  .avatar{
+    width:76px;height:76px;border-radius:50%;
+    background:var(--cor,#2f4f8f);
+    color:#fff;font-weight:800;font-size:1.6rem;
+    display:flex;align-items:center;justify-content:center;
+    border:4px solid #fff;margin-top:-38px;margin-bottom:8px;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+    position:relative;z-index:1;
+  }
+  .perfil-nome{font-size:1.15rem;font-weight:800;margin:0}
+  .perfil-arroba{color:var(--ink-soft);font-size:.86rem;margin:0 0 6px}
+  .perfil-bio{font-size:.9rem;margin:0 0 10px}
+  .perfil-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tag-ger{
+    font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+    color:#fff;background:var(--cor,#2f4f8f);padding:3px 9px;border-radius:999px;
+  }
+  .tag-idade{
+    font-size:.74rem;font-weight:700;color:var(--ink-soft);
+    background:#f1f3f8;padding:3px 9px;border-radius:999px;
+  }
+  .perfil-stats{display:flex;gap:14px;font-size:.86rem;color:var(--ink-soft)}
+  .perfil-stats strong{color:var(--ink)}
+
+  .feed{margin-top:14px}
+  .post{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;margin-bottom:10px;
+  }
+  .post-cabecalho{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .post-cabecalho .mini-av{
+    width:28px;height:28px;border-radius:50%;background:var(--cor,#2f4f8f);
+    color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;
+  }
+  .post-cabecalho .quem{font-weight:700;font-size:.86rem}
+  .post-cabecalho .quando{color:var(--ink-soft);font-size:.76rem}
+  .post-texto{font-size:.92rem;margin:0 0 8px}
+  .post-midia{
+    height:150px;border-radius:10px;
+    background:
+      linear-gradient(135deg,var(--cor,#2f4f8f),color-mix(in srgb,var(--cor,#2f4f8f) 40%, #ffffff 60%));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:700;font-size:.85rem;letter-spacing:.04em;
+    text-transform:uppercase;margin-bottom:8px;
+    text-align:center;padding:0 12px;
+  }
+  .post-acoes{display:flex;gap:14px;font-size:.8rem;color:var(--ink-soft)}
+  .post-acoes span{display:inline-flex;align-items:center;gap:5px}
+
+  /* Painel de segmentação */
+  .painel-seg .cabecalho-seg{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+  }
+  .pilula{
+    display:inline-block;font-size:.78rem;font-weight:700;
+    padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:#22355f;
+  }
+  .grade-info{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:620px){ .grade-info{grid-template-columns:1fr 1fr} }
+  .item-info{
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcff;
+  }
+  .item-info .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:700;margin-bottom:3px}
+  .item-info .v{font-size:.9rem;font-weight:600}
+
+  .lista-recomendacoes{margin:0;padding:0;list-style:none}
+  .lista-recomendacoes li{
+    display:flex;gap:10px;align-items:flex-start;
+    padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem;
+  }
+  .lista-recomendacoes li:last-child{border-bottom:0}
+  .lista-recomendacoes .icone{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;
+    background:var(--cor,#2f4f8f);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.8rem;font-weight:800;
+  }
+
+  .comparacao{
+    display:grid;gap:10px;grid-template-columns:1fr;
+  }
+  @media(min-width:620px){ .comparacao{grid-template-columns:1fr 1fr} }
+  .cartao-comp{
+    border:1.5px solid var(--line);border-radius:10px;padding:12px;background:#fff;
+  }
+  .cartao-comp h4{margin:0 0 6px;font-size:.86rem;display:flex;align-items:center;gap:6px}
+  .cartao-comp h4 .cor{
+    width:12px;height:12px;border-radius:50%;background:var(--cor);
+  }
+  .cartao-comp ul{margin:0;padding-left:16px;font-size:.85rem;color:var(--ink-soft)}
+  .cartao-comp li{margin-bottom:3px}
+
+  .aviso{
+    background:var(--warn-soft);border-left:4px solid #e0b24a;color:#5f4200;
+    padding:10px 12px;border-radius:8px;font-size:.85rem;margin:0 0 14px;
+  }
+  .nota{font-size:.82rem;color:var(--ink-soft)}
+
+  .vazio{
+    text-align:center;padding:36px 20px;color:var(--ink-soft);
+  }
+  .vazio strong{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:6px}
+
+  .selo-busca{
+    display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--ink-soft);
+    background:#f1f3f8;padding:4px 10px;border-radius:999px;margin-bottom:10px;
+  }
+
+  footer.rodape{padding:22px 0 10px;text-align:center;font-size:.8rem;color:var(--ink-soft)}
+
+  @media(max-width:520px){
+    .linha-2{grid-template-columns:1fr}
+    .avatar{width:64px;height:64px;font-size:1.3rem;margin-top:-32px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <h1>Perfil Geracional — protótipo de rede social</h1>
+    <p>Ao informar seus dados iniciais, o perfil "ganha cara" conforme a geração. O painel ao lado mostra como a mesma plataforma segmentaria produtos e serviços para você versus para outra geração — o coração da aula sobre destinação e segmentação.</p>
+    <div class="barra-topo">
+      <div class="marca"><span class="bolinha"></span> Gera<span style="opacity:.75;font-weight:400">/</span>Rede</div>
+      <small>Protótipo didático · dados salvos apenas no seu navegador</small>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+
+    <!-- =================== COLUNA DE FORMULÁRIO =================== -->
+    <div>
+      <section class="cartao" aria-labelledby="titulo-dados">
+        <h2 id="titulo-dados">1. Dados iniciais</h2>
+
+        <div class="campo">
+          <label for="in-nome">Nome (ou apelido)</label>
+          <input id="in-nome" type="text" maxlength="40" placeholder="Ex.: Ana Beatriz">
+        </div>
+
+        <div class="campo">
+          <label for="in-nasc">Data de nascimento</label>
+          <input id="in-nasc" type="date" min="1900-01-01" max="2026-12-31">
+          <div class="dica">É o único campo obrigatório. O resto é opcional — só deixa o perfil mais realista.</div>
+        </div>
+
+        <div class="linha-2">
+          <div class="campo">
+            <label for="in-cidade">Cidade (opcional)</label>
+            <input id="in-cidade" type="text" maxlength="40" placeholder="Ex.: Juiz de Fora">
+          </div>
+          <div class="campo">
+            <label for="in-tempo">Uso de redes (opcional)</label>
+            <select id="in-tempo">
+              <option value="">—</option>
+              <option value="baixo">Menos de 1 h por dia</option>
+              <option value="medio">1 a 3 h por dia</option>
+              <option value="alto">Mais de 3 h por dia</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label>Interesses (opcional)</label>
+          <div class="chips" id="chips-interesses" role="group" aria-label="Interesses">
+            <button class="chip" type="button" data-interesse="música" aria-pressed="false">Música</button>
+            <button class="chip" type="button" data-interesse="games" aria-pressed="false">Games</button>
+            <button class="chip" type="button" data-interesse="moda" aria-pressed="false">Moda</button>
+            <button class="chip" type="button" data-interesse="esporte" aria-pressed="false">Esporte</button>
+            <button class="chip" type="button" data-interesse="leitura" aria-pressed="false">Leitura</button>
+            <button class="chip" type="button" data-interesse="tecnologia" aria-pressed="false">Tecnologia</button>
+            <button class="chip" type="button" data-interesse="cinema" aria-pressed="false">Cinema</button>
+            <button class="chip" type="button" data-interesse="comida" aria-pressed="false">Comida</button>
+            <button class="chip" type="button" data-interesse="viagem" aria-pressed="false">Viagem</button>
+            <button class="chip" type="button" data-interesse="trabalho" aria-pressed="false">Trabalho</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="in-bio">Bio (opcional)</label>
+          <input id="in-bio" type="text" maxlength="80" placeholder="Ex.: apaixonada por café e código">
+        </div>
+
+        <div class="acoes-form">
+          <button class="btn" id="btn-gerar" type="button">Carregar meu perfil</button>
+          <button class="btn secundario" id="btn-limpar" type="button">Apagar dados</button>
+        </div>
+        <p class="nota" style="margin-top:8px">Os dados ficam em <strong>localStorage</strong> do navegador. Não saem do seu computador.</p>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-comparar">
+        <h2 id="titulo-comparar">2. Comparar com outra geração</h2>
+        <p class="nota" style="margin-bottom:10px">Escolha outra geração e veja como a mesma plataforma mudaria as recomendações.</p>
+        <div class="campo" style="margin-bottom:10px">
+          <label for="in-comparar">Trocar a visão para</label>
+          <select id="in-comparar">
+            <option value="">— usar a minha geração —</option>
+            <option value="silenciosa">Geração Silenciosa</option>
+            <option value="boomers">Baby Boomers</option>
+            <option value="x">Geração X</option>
+            <option value="y">Geração Y / Millennials</option>
+            <option value="z">Geração Z / Zoomers</option>
+            <option value="alpha">Geração Alpha</option>
+            <option value="beta">Geração Beta</option>
+          </select>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================== COLUNA DO PERFIL GERADO =================== -->
+    <div id="area-perfil">
+      <section class="cartao vazio" id="tela-vazia">
+        <strong>Seu perfil aparece aqui</strong>
+        <p>Preencha os dados iniciais ao lado e clique em "Carregar meu perfil".</p>
+        <p class="nota">Alunos: repare que a mesma plataforma muda de rosto conforme a geração — é essa a lógica que sustenta a segmentação comercial.</p>
+      </section>
+    </div>
+
+  </div>
+</main>
+
+<footer class="rodape">
+  Protótipo didático para a disciplina de Desenvolvimento de Sistemas. Os dados não são enviados para nenhum servidor.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ======================= BASE DE CONHECIMENTO ======================= */
+
+  var faixas = [
+    { id:"silenciosa", nome:"Geração Silenciosa", cor:"#6b6f76",
+      de:1928, ate:1945,
+      bio:"estabilidade, respeito às instituições e orgulho do trabalho bem feito",
+      linguagem:"Formal, direta e cordial. Evita gírias e prefere frases completas.",
+      formatos:["Rádio e TV aberta","Cartas e e-mail","Jornal impresso"],
+      posts:[
+        { texto:"Bom dia a todos, hoje é um dia de gratidão pela família reunida.", rotulo:"Foto de família", curtidas:"42", comentarios:"11" },
+        { texto:"Depois de muitos anos, o mesmo emprego: uma lição de constância.", rotulo:"Foto do trabalho", curtidas:"58", comentarios:"9" }
+      ],
+      segmentacao:{
+        compra:["Loja física e atendimento por telefone","Prefere pagar em dinheiro ou cartão presencial","Valoriza garantia e atendimento humano"],
+        mensagem:["Foco em confiança, tradição e qualidade","Sem jargão tecnológico","Canal: TV, rádio e jornal local"],
+        evita:["Fluxos 100% digitais sem opção de contato","Descontos agressivos que sugerem produto duvidoso"]
+      },
+      formatos_anuncio:"Anúncio em TV e rádio aberta, anúncio no jornal local, panfleto no comércio de rua e cartaz na igreja ou associação de bairro.",
+      horario:"Manhã cedo e início da tarde. Época de festas (Natal, Dia dos Pais) é onde o apelo emocional converte mais."
+    },
+    { id:"boomers", nome:"Baby Boomers", cor:"#8a5a00",
+      de:1946, ate:1964,
+      bio:"trabalho duro, carreira tradicional e consumo em loja física",
+      linguagem:"Calorosa, direta e um pouco formal. Valoriza frases cheias e um tom de autoridade.",
+      formatos:["TV aberta e TV a cabo","Rádio AM/FM","Facebook e WhatsApp"],
+      posts:[
+        { texto:"Fim de semana com a família. Nada melhor que a mesa cheia!", rotulo:"Foto do almoço de domingo", curtidas:"180", comentarios:"32" },
+        { texto:"Dica do dia: nunca subestime uma boa caderneta de poupança.", rotulo:"Foto antiga", curtidas:"96", comentarios:"21" }
+      ],
+      segmentacao:{
+        compra:["Prefere loja física, vitrine e vendedor","Telefone (ligação) e WhatsApp resolvem","Confia muito na indicação de amigos e família"],
+        mensagem:["Foco em confiança, tradição e durabilidade","Garantia e pós-venda bem visíveis","Canal: TV, rádio e Facebook"],
+        evita:["App que só funciona em celular","Cadastro em excesso e checkout longo",'Promete "inovação" sem mostrar ganho concreto']
+      },
+      formatos_anuncio:"Anúncio em TV e rádio, panfleto em loja, anúncio pago no Facebook com foto simples e chamada no WhatsApp.",
+      horario:"Manhã e início da tarde; horário de novela e do jornal da noite tem grande alcance."
+    },
+    { id:"x", nome:"Geração X", cor:"#2f6b4f",
+      de:1965, ate:1980,
+      bio:"independência, pragmatismo e vontade de resolver o problema sem ajuda",
+      linguagem:"Direta, com um toque de sarcasmo. Prefere frase curta e sem rodeio.",
+      formatos:["E-mail e mensagem de texto","Facebook e WhatsApp","YouTube para tutoriais"],
+      posts:[
+        { texto:"Sexta à noite, filme na TV e ninguém me chama. Perfeito.", rotulo:"Foto da TV ligada", curtidas:"73", comentarios:"14" },
+        { texto:"Aprendi a mexer sozinho no computador. Ninguém me ensinou.", rotulo:"Foto do computador", curtidas:"121", comentarios:"26" }
+      ],
+      segmentacao:{
+        compra:["Pesquisa antes de comprar, lê avaliação com atenção","Compara preço em duas ou três lojas, física e online","Desconfia de oferta boa demais"],
+        mensagem:["Foco em custo-benefício, durabilidade e autonomia","Tutorial curto mostrando o passo a passo","Canal: e-mail, YouTube e Google"],
+        evita:["Excesso de etapas no cadastro","Promessa sem prova","Marketing exagerado e cheio de emojis"]
+      },
+      formatos_anuncio:"Busca patrocinada no Google, vídeo curto de demonstração no YouTube, e-mail marketing objetivo e anúncio em rádio FM.",
+      horario:"Fim da tarde e começo da noite; sábado de manhã costuma ser forte para pesquisa."
+    },
+    { id:"y", nome:"Geração Y / Millennials", cor:"#2f4f8f",
+      de:1981, ate:1996,
+      bio:"propósito, flexibilidade e experiências que valem mais que posse",
+      linguagem:"Próxima do amigo, com humor leve. Uso moderado de emoji e de gíria.",
+      formatos:["Instagram e WhatsApp","YouTube","Newsletter e busca"],
+      posts:[
+        { texto:"Café da manhã no lugar novo do bairro e ainda dá tempo de trabalhar.", rotulo:"Foto do café", curtidas:"214", comentarios:"37" },
+        { texto:"Ninguém aguenta mais reunião que podia ser um e-mail.", rotulo:"Foto da mesa de trabalho", curtidas:"167", comentarios:"44" }
+      ],
+      segmentacao:{
+        compra:["Pesquisa muito antes, lê avaliação e vê vídeo","Valoriza propósito, sustentabilidade e experiência","Paga com cartão, Pix e vale-refeição"],
+        mensagem:["Foco em experiência, propósito e clareza","Storytelling curto com bastidores","Canal: Instagram, YouTube e busca"],
+        evita:["Comunicação genérica e fria","Ignorar a dimensão de propósito da marca","Empurrar produto sem entender o contexto"]
+      },
+      formatos_anuncio:"Reels no Instagram, vídeo pago no YouTube e anúncio no Google, além de parceria com criador de conteúdo de nicho.",
+      horario:"Noite (21h–23h) e pausa do almoço. Segunda-feira à noite é boa para conteúdo de recomeço."
+    },
+    { id:"z", nome:"Geração Z / Zoomers", cor:"#7a3f8f",
+      de:1997, ate:2012,
+      bio:"nativos digitais, vídeos curtos, causa ambiental e saúde mental no radar",
+      linguagem:"Informal, rápida, cheia de humor e gíria. Prefere vídeo a texto longo.",
+      formatos:["TikTok e Reels","YouTube e Twitch","Discord e WhatsApp"],
+      posts:[
+        { texto:"POV: você descobre que o rolê só começou depois das 23h.", rotulo:"Vídeo de 15 s", curtidas:"1.203", comentarios:"218" },
+        { texto:"Terminei a leitura que viralizou no BookTok. Recaída garantida.", rotulo:"Foto do livro", curtidas:"487", comentarios:"93" }
+      ],
+      segmentacao:{
+        compra:["Descobre pelo vídeo curto e pela recomendação do criador","Compra por impulso com Pix ou cartão virtual","Pergunta em comunidade antes de decidir"],
+        mensagem:["Foco em autenticidade, causa ambiental e identidade","Formato vertical e fala natural, sem roteiro engessado","Canal: TikTok, Reels, Twitch e Discord"],
+        evita:["Anúncio com ator lendo legenda decorada","Empresa que se diz sustentável sem provar","Texto longo em letra miúda"]
+      },
+      formatos_anuncio:"Vídeo vertical no TikTok e Reels, parceria com criador ou streamer, anúncio no Discord e selo de causa ambiental verificável.",
+      horario:"Fim da noite (22h–1h) e domingo à tarde. Campanha com gíria datada queima em uma semana."
+    },
+    { id:"alpha", nome:"Geração Alpha", cor:"#a83232",
+      de:2013, ate:2024,
+      bio:"telas sensíveis ao toque, assistentes de voz e IA desde a infância",
+      linguagem:"Muito visual. Aprendem por vídeo e demonstração; leitura corrida é pouca.",
+      formatos:["YouTube Kids e YouTube","Jogos mobile e Roblox","Comando de voz"],
+      posts:[
+        { texto:"Desbloqueei o mapa secreto do jogo. Quem quer jogar comigo?", rotulo:"Print do jogo", curtidas:"88", comentarios:"19" },
+        { texto:"Pedi para a assistente de voz tocar a música do vídeo. Ela acertou!", rotulo:"Foto do alto-falante", curtidas:"42", comentarios:"8" }
+      ],
+      segmentacao:{
+        compra:["Não compra: quem decide é o adulto responsável","Pede por vídeo de unboxing e brinquedo","Consome jogos e assinaturas mediadas pelos pais"],
+        mensagem:["Foco em diversão, cor e demonstração curta","Segurança e mediação parental explícitas","Canal: YouTube e jogos mobile"],
+        evita:["Texto longo e formulário complicado","Anúncio com medo ou chantagem emocional","Qualquer coisa sem supervisão do responsável"]
+      },
+      formatos_anuncio:"Vídeo curto em YouTube e YouTube Kids, oferta de jogo mobile e colecionável, sempre dirigida ao adulto responsável que autoriza a compra.",
+      horario:"Fim da tarde e fim de semana, quando o adulto está por perto. Nunca à noite sem mediação."
+    },
+    { id:"beta", nome:"Geração Beta", cor:"#4a3f8f",
+      de:2025, ate:2026,
+      bio:"pós-pandemia, IA como rotina e agenda climática no centro das decisões",
+      linguagem:"Multimodal desde o início: voz, imagem e toque. Texto longo está fora.",
+      formatos:["Assistente de voz","Aplicativos com IA","Jogos e vídeos sob demanda"],
+      posts:[
+        { texto:"Marcos do nosso primeiro semestre: cuidar do planeta e da família.", rotulo:"Foto de bebê", curtidas:"0", comentarios:"0" },
+        { texto:"Pedi à assistente uma história sobre o fundo do mar. Funcionou.", rotulo:"Foto do alto-falante", curtidas:"0", comentarios:"0" }
+      ],
+      segmentacao:{
+        compra:["Decisão é do adulto, não da criança","Marca precisa ser clara sobre uso de IA e de dados","Pauta climática pesa na escolha da família"],
+        mensagem:["Foco em segurança, transparência e propósito","Explicação clara de como usa IA","Canal: assistentes de voz e apps de família"],
+        evita:["Coleta opaca de dados","Uso de IA sem política visível","Promessa ecológica sem prova"]
+      },
+      formatos_anuncio:"Anúncio mediado por assistente de voz, campanha em aplicativo de família e selo de segurança digital exibido na loja.",
+      horario:"Fim da tarde e fim de semana, sempre junto do adulto responsável. É a geração em formação — o que funcionar aqui ainda vai mudar muito."
+    }
+  ];
+
+  /* ====================== IDENTIFICAÇÃO DA GERAÇÃO ==================== */
+
+  function calcularIdade(isoNasc){
+    var partes = (isoNasc || "").split("-");
+    if(partes.length !== 3) return 0;
+    var ano = parseInt(partes[0], 10);
+    var mes = parseInt(partes[1], 10);
+    var dia = parseInt(partes[2], 10);
+    var hoje = new Date();
+    var idade = hoje.getFullYear() - ano;
+    var mAtual = hoje.getMonth() + 1;
+    var dAtual = hoje.getDate();
+    if(mAtual < mes || (mAtual === mes && dAtual < dia)){
+      idade--;
+    }
+    return Math.max(0, idade);
+  }
+
+  function geracaoPorAno(ano){
+    for(var i=0;i<faixas.length;i++){
+      var f = faixas[i];
+      if(ano >= f.de && ano <= f.ate) return f;
+    }
+    return null;
+  }
+
+  /* ======================= PERSISTÊNCIA ================================ */
+
+  var CHAVE = "perfil-geracional-v1";
+
+  function salvarEstado(est){
+    try{
+      localStorage.setItem(CHAVE, JSON.stringify(est));
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  function lerEstado(){
+    try{
+      var s = localStorage.getItem(CHAVE);
+      if(!s) return null;
+      return JSON.parse(s);
+    }catch(e){
+      return null;
+    }
+  }
+
+  function apagarEstado(){
+    try{ localStorage.removeItem(CHAVE); }catch(e){}
+  }
+
+  /* ========================== ESTADO ATUAL ============================= */
+
+  var estado = {
+    nome:"",
+    nasc:"",
+    cidade:"",
+    tempo:"",
+    bio:"",
+    interesses:[],
+    comparar:""
+  };
+
+  /* ========================== HELPERS UI =============================== */
+
+  function $(id){ return document.getElementById(id); }
+
+  function escapar(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function dataBR(iso){
+    if(!iso) return "";
+    var partes = iso.split("-");
+    if(partes.length !== 3) return iso;
+    return partes[2] + "/" + partes[1] + "/" + partes[0];
+  }
+
+  function iniciais(nome){
+    if(!nome) return "?";
+    var p = nome.trim().split(/\s+/);
+    if(p.length === 1) return p[0].substring(0,2).toUpperCase();
+    return (p[0][0] + p[p.length-1][0]).toUpperCase();
+  }
+
+  function arrobaDe(nome){
+    if(!nome) return "usuario";
+    var base = nome.trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-z0-9]+/g,".")
+      .replace(/^\.+|\.+$/g,"");
+    return base || "usuario";
+  }
+
+  /* ===================== CARREGAR DADOS DO FORM ======================== */
+
+  function coletarFormulario(){
+    estado.nome = $("in-nome").value.trim();
+    estado.nasc = $("in-nasc").value;
+    estado.cidade = $("in-cidade").value.trim();
+    estado.tempo = $("in-tempo").value;
+    estado.bio = $("in-bio").value.trim();
+
+    var interesses = [];
+    Array.prototype.slice.call(document.querySelectorAll("#chips-interesses .chip"))
+      .forEach(function(c){
+        if(c.getAttribute("aria-pressed") === "true"){
+          interesses.push(c.getAttribute("data-interesse"));
+        }
+      });
+    estado.interesses = interesses;
+  }
+
+  function preencherFormulario(est){
+    $("in-nome").value = est.nome || "";
+    $("in-nasc").value = est.nasc || "";
+    $("in-cidade").value = est.cidade || "";
+    $("in-tempo").value = est.tempo || "";
+    $("in-bio").value = est.bio || "";
+    $("in-comparar").value = est.comparar || "";
+
+    var marcados = est.interesses || [];
+    Array.prototype.slice.call(document.querySelectorAll("#chips-interesses .chip"))
+      .forEach(function(c){
+        var a = marcados.indexOf(c.getAttribute("data-interesse")) >= 0;
+        c.setAttribute("aria-pressed", a ? "true" : "false");
+      });
+  }
+
+  /* =========================== RENDER PERFIL =========================== */
+
+  function renderPerfil(){
+    if(!estado.nasc){
+      $("area-perfil").innerHTML =
+        '<section class="cartao vazio"><strong>Preencha a data de nascimento</strong>' +
+        '<p>É o único dado necessário para o perfil aparecer.</p></section>';
+      return;
+    }
+
+    var anoNasc = parseInt(estado.nasc.substring(0,4), 10);
+    if(isNaN(anoNasc)){
+      $("area-perfil").innerHTML =
+        '<section class="cartao vazio"><strong>Data inválida</strong>' +
+        '<p>Confira o formato da data de nascimento.</p></section>';
+      return;
+    }
+
+    var ger = geracaoPorAno(anoNasc);
+    var idade = calcularIdade(estado.nasc);
+
+    if(!ger){
+      $("area-perfil").innerHTML =
+        '<section class="cartao vazio"><strong>Fora das faixas do material</strong>' +
+        '<p class="nota">As faixas estudadas cobrem 1928 até 2026. A data informada está fora deste intervalo.</p></section>';
+      return;
+    }
+
+    var gerVisao = ger;
+    var comparandoOutra = false;
+    if(estado.comparar){
+      var gOutra = null;
+      for(var i=0;i<faixas.length;i++){
+        if(faixas[i].id === estado.comparar){ gOutra = faixas[i]; break; }
+      }
+      if(gOutra){ gerVisao = gOutra; comparandoOutra = (gOutra.id !== ger.id); }
+    }
+
+    var nomeExibido = estado.nome || "Usuário";
+    var arroba = estado.cidade ? (arrobaDe(nomeExibido) + " · " + estado.cidade) : arrobaDe(nomeExibido);
+    var bioFinal = estado.bio ? estado.bio : ("Perfil de demonstração — " + gerVisao.bio);
+
+    var postsHTML = "";
+    gerVisao.posts.forEach(function(p){
+      postsHTML += '<article class="post" style="--cor:' + gerVisao.cor + '">';
+      postsHTML += '<div class="post-cabecalho">';
+      postsHTML += '<span class="mini-av">' + escapar(iniciais(nomeExibido)) + '</span>';
+      postsHTML += '<div><div class="quem">' + escapar(nomeExibido) + '</div>';
+      postsHTML += '<div class="quando">há 2 h</div></div></div>';
+      postsHTML += '<p class="post-texto">' + escapar(p.texto) + '</p>';
+      postsHTML += '<div class="post-midia">' + escapar(p.rotulo) + '</div>';
+      postsHTML += '<div class="post-acoes"><span>❤ ' + p.curtidas + '</span><span>💬 ' + p.comentarios + '</span><span>↗ compartilhar</span></div>';
+      postsHTML += '</article>';
+    });
+
+    var interessesTexto = (estado.interesses && estado.interesses.length)
+      ? estado.interesses.join(", ")
+      : "não informado";
+
+    var tempoTexto = "";
+    if(estado.tempo === "baixo") tempoTexto = "menos de 1 h por dia";
+    else if(estado.tempo === "medio") tempoTexto = "1 a 3 h por dia";
+    else if(estado.tempo === "alto") tempoTexto = "mais de 3 h por dia";
+    else tempoTexto = "não informado";
+
+    var seloComparacao = "";
+    if(comparandoOutra){
+      seloComparacao = '<div class="selo-busca">👁 Você está vendo como <strong>' + escapar(gerVisao.nome) +
+        '</strong> — a sua geração é <strong>' + escapar(ger.nome) + '</strong></div>';
+    }
+
+    var recomHTML = "";
+    recomHTML += '<div class="grade-info">';
+    recomHTML += '<div class="item-info"><div class="k">Geração identificada</div><div class="v">' + escapar(gerVisao.nome) + '</div></div>';
+    recomHTML += '<div class="item-info"><div class="k">Faixa de nascimento do material</div><div class="v">' + gerVisao.de + ' a ' + gerVisao.ate + '</div></div>';
+    recomHTML += '<div class="item-info"><div class="k">Comportamento de compra</div><div class="v">' + escapar(gerVisao.segmentacao.compra[0]) + '</div></div>';
+    recomHTML += '<div class="item-info"><div class="k">Tom da comunicação</div><div class="v">' + escapar(gerVisao.linguagem) + '</div></div>';
+    recomHTML += '</div>';
+
+    var msgHTML = '<ul class="lista-recomendacoes" style="--cor:' + gerVisao.cor + '">';
+    gerVisao.segmentacao.mensagem.forEach(function(t){
+      msgHTML += '<li><span class="icone">✓</span><span>' + escapar(t) + '</span></li>';
+    });
+    gerVisao.segmentacao.evita.forEach(function(t){
+      msgHTML += '<li><span class="icone" style="background:#a83232">✕</span><span>' + escapar(t) + '</span></li>';
+    });
+    msgHTML += '</ul>';
+
+    var compHTML = "";
+    if(ger.id !== gerVisao.id){
+      var blocoA = '<div class="cartao-comp" style="--cor:' + ger.cor + '">' +
+        '<h4><span class="cor"></span>' + escapar(ger.nome) + ' <span class="nota">(a sua)</span></h4>' +
+        '<ul>' + ger.segmentacao.compra.map(function(t){ return '<li>' + escapar(t) + '</li>'; }).join('') + '</ul></div>';
+      var blocoB = '<div class="cartao-comp" style="--cor:' + gerVisao.cor + '">' +
+        '<h4><span class="cor"></span>' + escapar(gerVisao.nome) + ' <span class="nota">(comparada)</span></h4>' +
+        '<ul>' + gerVisao.segmentacao.compra.map(function(t){ return '<li>' + escapar(t) + '</li>'; }).join('') + '</ul></div>';
+      compHTML = '<h3 style="margin-top:16px">A mesma loja, dois clientes</h3>' +
+        '<div class="comparacao">' + blocoA + blocoB + '</div>';
+    }
+
+    var html = '';
+    html += seloComparacao;
+
+    html += '<section class="cartao" style="padding:0;overflow:hidden;border:none;box-shadow:none">';
+    html += '<div class="perfil-capa" style="--cor:' + gerVisao.cor + '"></div>';
+    html += '<div class="perfil-cabecalho">';
+    html += '<div class="avatar" style="--cor:' + gerVisao.cor + '">' + escapar(iniciais(nomeExibido)) + '</div>';
+    html += '<h2 class="perfil-nome">' + escapar(nomeExibido) + '</h2>';
+    html += '<p class="perfil-arroba">@' + escapar(arroba) + '</p>';
+    html += '<p class="perfil-bio">' + escapar(bioFinal) + '</p>';
+    html += '<div class="perfil-tags">';
+    html += '<span class="tag-ger" style="--cor:' + gerVisao.cor + '">' + escapar(gerVisao.nome) + '</span>';
+    html += '<span class="tag-idade">' + idade + ' anos</span>';
+    if(comparandoOutra){
+      html += '<span class="tag-idade">👁 visão trocada</span>';
+    }
+    html += '</div>';
+    html += '<div class="perfil-stats">';
+    html += '<span><strong>' + (42 + (estado.interesses ? estado.interesses.length * 7 : 0)) + '</strong> seguidores</span>';
+    html += '<span><strong>' + (17 + (estado.interesses ? estado.interesses.length * 3 : 0)) + '</strong> seguindo</span>';
+    html += '<span><strong>' + (estado.interesses ? estado.interesses.length : 0) + '</strong> interesses</span>';
+    html += '</div>';
+    html += '</div>';
+    html += '</section>';
+
+    html += '<section class="cartao feed">';
+    html += '<h2>Feed do perfil</h2>';
+    html += '<p class="nota" style="margin-bottom:10px">Publicações de exemplo, geradas conforme a linguagem e o formato de cada geração. Os dados do formulário não alteram o conteúdo dos posts.</p>';
+    html += postsHTML;
+    html += '</section>';
+
+    html += '<section class="cartao painel-seg">';
+    html += '<div class="cabecalho-seg">';
+    html += '<h2 style="margin:0">Como a plataforma segmentaria para você</h2>';
+    html += '<span class="pilula">destinação de produto e serviço</span>';
+    html += '</div>';
+    html += '<div class="aviso">Este painel é ilustrativo. O objetivo é didático: mostrar que a mesma empresa mudaria o canal, a linguagem e o argumento de venda conforme a geração do cliente.</div>';
+    html += recomHTML;
+    html += '<h3 style="margin-top:16px">Recomendações de produto e serviço</h3>';
+    html += msgHTML;
+    html += '<h3 style="margin-top:16px">Formato de publicidade mais aderente</h3>';
+    html += '<p style="margin:0 0 8px">' + escapar(gerVisao.formatos_anuncio) + '</p>';
+    html += '<h3 style="margin-top:14px">Melhor horário</h3>';
+    html += '<p style="margin:0">' + escapar(gerVisao.horario) + '</p>';
+    html += compHTML;
+
+    var dados = '';
+    dados += '<h3 style="margin-top:16px">Leitura dos dados do seu formulário</h3>';
+    dados += '<div class="grade-info">';
+    dados += '<div class="item-info"><div class="k">Data de nascimento</div><div class="v">' + escapar(dataBR(estado.nasc)) + '</div></div>';
+    dados += '<div class="item-info"><div class="k">Interesses</div><div class="v">' + escapar(interessesTexto) + '</div></div>';
+    dados += '<div class="item-info"><div class="k">Tempo em redes</div><div class="v">' + escapar(tempoTexto) + '</div></div>';
+    dados += '<div class="item-info"><div class="k">Cidade</div><div class="v">' + escapar(estado.cidade || "não informada") + '</div></div>';
+    dados += '</div>';
+    html += dados;
+
+    html += '</section>';
+
+    $("area-perfil").innerHTML = html;
+  }
+
+  /* ============================ EVENTOS ================================ */
+
+  Array.prototype.slice.call(document.querySelectorAll("#chips-interesses .chip"))
+    .forEach(function(c){
+      c.addEventListener("click", function(){
+        var atual = c.getAttribute("aria-pressed") === "true";
+        c.setAttribute("aria-pressed", atual ? "false" : "true");
+        coletarFormulario();
+        salvarEstado(estado);
+        if(estado.nasc) renderPerfil();
+      });
+    });
+
+  $("btn-gerar").addEventListener("click", function(){
+    coletarFormulario();
+    if(!estado.nasc){
+      alert("Informe a data de nascimento para gerar o perfil.");
+      return;
+    }
+    salvarEstado(estado);
+    renderPerfil();
+    if(window.matchMedia("(max-width: 899px)").matches){
+      document.getElementById("area-perfil").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+
+  $("btn-limpar").addEventListener("click", function(){
+    if(!confirm("Apagar os dados salvos neste navegador?")) return;
+    apagarEstado();
+    estado = {nome:"", nasc:"", cidade:"", tempo:"", bio:"", interesses:[], comparar:""};
+    preencherFormulario(estado);
+    $("area-perfil").innerHTML =
+      '<section class="cartao vazio"><strong>Seu perfil aparece aqui</strong>' +
+      '<p>Preencha os dados iniciais ao lado e clique em "Carregar meu perfil".</p></section>';
+  });
+
+  $("in-comparar").addEventListener("change", function(){
+    estado.comparar = $("in-comparar").value;
+    salvarEstado(estado);
+    if(estado.nasc) renderPerfil();
+  });
+
+  ["in-nome","in-nasc","in-cidade","in-tempo","in-bio"].forEach(function(id){
+    $(id).addEventListener("change", function(){
+      coletarFormulario();
+      salvarEstado(estado);
+      if(estado.nasc) renderPerfil();
+    });
+  });
+
+  /* ========================= CARREGAR ESTADO =========================== */
+
+  (function init(){
+    var salvo = lerEstado();
+    if(salvo){
+      estado.nome = salvo.nome || "";
+      estado.nasc = salvo.nasc || "";
+      estado.cidade = salvo.cidade || "";
+      estado.tempo = salvo.tempo || "";
+      estado.bio = salvo.bio || "";
+      estado.interesses = Array.isArray(salvo.interesses) ? salvo.interesses : [];
+      estado.comparar = salvo.comparar || "";
+      preencherFormulario(estado);
+      if(estado.nasc) renderPerfil();
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>

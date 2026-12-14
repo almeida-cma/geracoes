@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerações — Linha do Tempo, Desafio e Mídias</title>
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --card:#ffffff;
+    --ink:#1d1f24;
+    --ink-soft:#555b66;
+    --line:#e3e0d8;
+    --accent:#2f4f8f;
+    --accent-soft:#e8edf8;
+    --ok:#1f7a4d;
+    --ok-soft:#e4f4ec;
+    --err:#a83232;
+    --err-soft:#fae7e7;
+    --warn:#8a5a00;
+    --warn-soft:#fdf3dd;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  header.topo{
+    background:linear-gradient(135deg,#1f2f52 0%,#2f4f8f 60%,#4a6bb5 100%);
+    color:#fff;
+    padding:28px 20px 22px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header.topo .wrap{padding:0}
+  header.topo h1{
+    margin:0 0 6px;
+    font-size:clamp(1.35rem,4vw,2rem);
+    line-height:1.2;
+    font-weight:800;
+    letter-spacing:-.01em;
+  }
+  header.topo p{
+    margin:0;
+    font-size:.95rem;
+    opacity:.92;
+    max-width:70ch;
+  }
+  nav.abas{
+    position:sticky;top:0;z-index:20;
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    box-shadow:0 2px 8px rgba(0,0,0,.04);
+  }
+  nav.abas .wrap{
+    display:flex;gap:4px;overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  nav.abas .wrap::-webkit-scrollbar{display:none}
+  nav.abas button{
+    flex:0 0 auto;
+    appearance:none;border:0;background:transparent;
+    font:inherit;font-weight:600;font-size:.92rem;
+    color:var(--ink-soft);
+    padding:14px 14px 12px;
+    border-bottom:3px solid transparent;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  nav.abas button:hover{color:var(--ink)}
+  nav.abas button[aria-selected="true"]{
+    color:var(--accent);
+    border-bottom-color:var(--accent);
+  }
+  main{padding:24px 0 60px}
+  section.painel{display:none}
+  section.painel.ativo{display:block}
+
+  h2{font-size:1.25rem;margin:0 0 10px;letter-spacing:-.01em}
+  h3{font-size:1.02rem;margin:22px 0 8px}
+  p{margin:0 0 12px}
+
+  .aviso{
+    background:var(--warn-soft);
+    border-left:4px solid #e0b24a;
+    color:#5f4200;
+    padding:12px 14px;
+    border-radius:8px;
+    font-size:.9rem;
+    margin:0 0 20px;
+  }
+  .nota{
+    font-size:.86rem;
+    color:var(--ink-soft);
+  }
+
+  .grade-cards{
+    display:grid;
+    gap:14px;
+    grid-template-columns:1fr;
+  }
+  @media(min-width:640px){ .grade-cards{grid-template-columns:1fr 1fr} }
+
+  .card-geracao{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 16px 14px;
+    display:flex;flex-direction:column;gap:8px;
+    border-top:4px solid var(--cor,var(--accent));
+  }
+  .card-geracao h3{
+    margin:0;
+    font-size:1.08rem;
+    display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  }
+  .card-geracao .faixa{
+    font-size:.8rem;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:#fff;
+    background:var(--cor,var(--accent));
+    padding:2px 8px;
+    border-radius:999px;
+    display:inline-block;
+  }
+  .card-geracao .marcos{
+    font-size:.9rem;
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .card-geracao ul{
+    margin:0;padding-left:18px;
+    font-size:.92rem;
+  }
+  .card-geracao li{margin-bottom:4px}
+
+  /* Desafio */
+  .painel-desafio{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+    margin-bottom:18px;
+  }
+  .barra-progresso{
+    height:8px;background:#ece9e2;border-radius:999px;overflow:hidden;margin:4px 0 14px;
+  }
+  .barra-progresso > div{
+    height:100%;width:0%;background:var(--accent);transition:width .25s ease;
+  }
+  .linha-placar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    font-size:.9rem;color:var(--ink-soft);margin-bottom:14px;
+  }
+  .pilula{
+    background:var(--accent-soft);
+    color:#233b6b;
+    border-radius:999px;
+    padding:3px 10px;
+    font-weight:700;
+    font-size:.85rem;
+  }
+  .pista-texto{
+    font-size:1.03rem;
+    line-height:1.6;
+    margin:0 0 16px;
+    padding:14px 16px;
+    background:#faf9f6;
+    border:1px dashed #d8d3c7;
+    border-radius:10px;
+  }
+  .pista-texto .num{
+    display:block;
+    font-size:.78rem;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  .opcoes{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  @media(min-width:560px){ .opcoes{grid-template-columns:1fr 1fr} }
+  .opcoes button{
+    appearance:none;
+    font:inherit;
+    font-size:.93rem;
+    text-align:left;
+    padding:11px 13px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .15s,background .15s,transform .05s;
+  }
+  .opcoes button:hover:not(:disabled){border-color:#b9c4dd;background:#fbfcff}
+  .opcoes button:active:not(:disabled){transform:scale(.995)}
+  .opcoes button:disabled{cursor:default;opacity:1}
+  .opcoes button.certa{
+    background:var(--ok-soft);border-color:var(--ok);color:#145733;font-weight:700;
+  }
+  .opcoes button.errada{
+    background:var(--err-soft);border-color:var(--err);color:#7a2222;
+  }
+  .opcoes button.neutra{opacity:.55}
+
+  .gabarito{
+    display:none;
+    background:var(--ok-soft);
+    border-left:4px solid var(--ok);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:.93rem;
+    margin-bottom:14px;
+  }
+  .gabarito.mostrar{display:block}
+  .gabarito strong{color:#145733}
+
+  .acoes{
+    display:flex;gap:8px;flex-wrap:wrap;
+  }
+  .btn{
+    appearance:none;
+    font:inherit;
+    font-weight:700;
+    font-size:.92rem;
+    padding:10px 16px;
+    border-radius:9px;
+    border:1.5px solid var(--accent);
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.secundario{
+    background:#fff;color:var(--accent);
+  }
+  .btn.secundario:hover{background:var(--accent-soft);filter:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
+  .fim-jogo{
+    display:none;
+    text-align:center;
+    padding:18px 8px;
+  }
+  .fim-jogo.mostrar{display:block}
+  .fim-jogo .nota{
+    font-size:2.4rem;font-weight:800;color:var(--accent);line-height:1;
+    margin-bottom:6px;
+  }
+  .fim-jogo p{color:var(--ink-soft)}
+
+  /* Mídias */
+  .bloco-epoca{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .bloco-epoca h3{
+    margin:0 0 4px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .bloco-epoca .tag{
+    font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+    background:var(--cor,var(--accent));color:#fff;border-radius:999px;padding:2px 9px;
+  }
+  .bloco-epoca .descricao{font-size:.9rem;color:var(--ink-soft);margin:0 0 12px}
+  .grade-midia{
+    display:grid;gap:10px;grid-template-columns:1fr;
+  }
+  @media(min-width:640px){ .grade-midia{grid-template-columns:1fr 1fr} }
+  @media(min-width:920px){ .grade-midia{grid-template-columns:repeat(2,1fr)} }
+
+  .slot-midia{
+    border:1.5px dashed #cfcabd;
+    border-radius:10px;
+    padding:12px;
+    font-size:.86rem;
+    background:#fbfaf7;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .slot-midia .rotulo{
+    font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ink-soft);display:block;
+  }
+  .campo-busca{
+    display:flex;gap:6px;
+    align-items:stretch;
+  }
+  .campo-busca input{
+    flex:1 1 auto;
+    min-width:0;
+    font:inherit;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.8rem;
+    padding:7px 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .campo-busca input:focus{
+    outline:2px solid var(--accent-soft);
+    border-color:var(--accent);
+  }
+  .btn-mini{
+    appearance:none;
+    font:inherit;
+    font-size:.75rem;
+    font-weight:700;
+    padding:6px 10px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--accent);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-mini:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .btn-mini.feito{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+
+  .referencia{
+    display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+    font-size:.8rem;color:#6b6459;
+  }
+  .referencia a{
+    color:var(--accent);
+    text-decoration:none;
+    font-weight:600;
+    border-bottom:1px solid transparent;
+  }
+  .referencia a:hover{border-bottom-color:var(--accent)}
+
+  table.legenda{
+    width:100%;
+    border-collapse:collapse;
+    font-size:.9rem;
+    margin-top:8px;
+  }
+  table.legenda th, table.legenda td{
+    text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.legenda th{background:#f1efe9;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+  table.legenda tr:last-child td{border-bottom:0}
+
+  footer.rodape{
+    padding:22px 0 10px;
+    text-align:center;
+    font-size:.82rem;
+    color:var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <h1>Gerações: linha do tempo, hábitos e um desafio</h1>
+    <p>Material didático interativo sobre a classificação das gerações — com um jogo de pistas por tema (moda, música, telas e costumes) e uma galeria de mídias com campos de busca prontos para você localizar cada trailer, clipe, propaganda e foto.</p>
+  </div>
+</header>
+
+<nav class="abas" role="tablist" aria-label="Seções do material">
+  <div class="wrap">
+    <button role="tab" id="aba-visao" aria-controls="painel-visao" aria-selected="true" data-painel="painel-visao">Visão geral</button>
+    <button role="tab" id="aba-desafio" aria-controls="painel-desafio" aria-selected="false" data-painel="painel-desafio">Desafio</button>
+    <button role="tab" id="aba-midias" aria-controls="painel-midias" aria-selected="false" data-painel="painel-midias">Galeria de mídias</button>
+    <button role="tab" id="aba-plano" aria-controls="painel-plano" aria-selected="false" data-painel="painel-plano">Plano de aula</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============================ VISÃO GERAL ============================ -->
+  <section class="painel ativo" id="painel-visao" role="tabpanel" aria-labelledby="aba-visao">
+    <div class="aviso">
+      As gerações não são um conceito único e rígido: os períodos variam conforme a fonte. Este material usa a divisão mais difundida no Brasil e serve como ponto de partida para discussão, não como rótulo definitivo.
+    </div>
+
+    <div class="grade-cards" id="grade-visao"></div>
+
+    <h2 style="margin-top:28px">Como usar o conceito com cuidado</h2>
+    <p>Gerações são atalhos didáticos. Elas ajudam a organizar tendências, mas não explicam cada pessoa. Variáveis como renda, região e acesso a tecnologia pesam tanto quanto o ano de nascimento. O uso mais útil é como roteiro de conversa e de análise de comportamento de consumo — não como critério de contratação ou de avaliação individual.</p>
+  </section>
+
+  <!-- ============================== DESAFIO ============================== -->
+  <section class="painel" id="painel-desafio" role="tabpanel" aria-labelledby="aba-desafio">
+    <div class="painel-desafio">
+      <h2 style="margin-bottom:6px">Quem sou eu? — 18 pistas por geração</h2>
+      <p class="nota" style="margin-bottom:14px">As pistas estão embaralhadas. Escolha a geração e confira o gabarito na hora. Algumas pistas admitem mais de uma geração — o gabarito mostra a resposta esperada e a justificativa.</p>
+
+      <div class="barra-progresso" aria-hidden="true"><div id="progresso"></div></div>
+
+      <div class="linha-placar">
+        <span class="pilula" id="placar">0 acertos</span>
+        <span id="contador">Pista 1 de 18</span>
+      </div>
+
+      <div class="pista-texto" id="pista-texto">
+        <span class="num" id="pista-num">Pista</span>
+        <span id="pista-conteudo">Carregando…</span>
+      </div>
+
+      <div class="opcoes" id="opcoes"></div>
+
+      <div class="gabarito" id="gabarito"></div>
+
+      <div class="acoes">
+        <button class="btn" id="btn-proxima" disabled>Próxima pista</button>
+        <button class="btn secundario" id="btn-reiniciar">Recomeçar</button>
+      </div>
+    </div>
+
+    <div class="fim-jogo" id="fim-jogo">
+      <div class="nota" id="fim-nota">0/18</div>
+      <p id="fim-msg"></p>
+      <button class="btn" id="btn-jogar-de-novo">Jogar de novo</button>
+    </div>
+
+    <h2>Gabarito completo das 18 pistas</h2>
+    <table class="legenda" id="tabela-gabarito">
+      <thead><tr><th>#</th><th>Tema</th><th>Geração esperada</th><th>Por quê</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- ========================= GALERIA DE MÍDIAS ========================= -->
+  <section class="painel" id="painel-midias" role="tabpanel" aria-labelledby="aba-midias">
+    <div class="aviso">
+      Cada cartão traz um <strong>campo de busca pronto</strong> com o termo exato. Vídeos (trailers, clipes, propagandas) abrem no <strong>YouTube</strong>; imagens abrem no <strong>Google Imagens com o filtro de conteúdo explícito ativo</strong>. Mesmo com filtro, <strong>abra o resultado, confira a miniatura e valide o conteúdo antes de exibir em sala</strong> — o público deste material tem 16 a 18 anos e as bibliotecas de imagem mudam com o tempo. Preferi os termos das personalidades em formato "nome + ano" e, quando ajuda, incluí "retrato" ou "foto oficial" para puxar material mais sóbrio.
+    </div>
+
+    <div id="blocos-midia"></div>
+
+    <h2 style="margin-top:26px">Sugestões de referências por bloco</h2>
+    <p class="nota">As indicações abaixo são de títulos, bandas, campanhas e personalidades que marcaram cada período — conferir datas e disponibilidade antes de exibir em sala, pois direitos autorais e catálogo mudam.</p>
+    <div class="grade-cards" id="grade-sugestoes"></div>
+  </section>
+
+  <!-- ============================ PLANO DE AULA =========================== -->
+  <section class="painel" id="painel-plano" role="tabpanel" aria-labelledby="aba-plano">
+    <h2>Roteiro em três encontros</h2>
+
+    <h3>Encontro 1 — Conceitos e linha do tempo (50 min)</h3>
+    <ul>
+      <li>Abrir com a pergunta: "Geração é destino ou atalho?"</li>
+      <li>Apresentar as faixas e os marcos econômicos e tecnológicos de cada período (aba <em>Visão geral</em>).</li>
+      <li>Discussão: por que as datas variam entre fontes e o que isso revela sobre o conceito.</li>
+    </ul>
+
+    <h3>Encontro 2 — Desafio "Quem sou eu?" (50 min)</h3>
+    <ul>
+      <li>Dividir a turma em grupos e projetar a aba <em>Desafio</em>.</li>
+      <li>Registrar a justificativa de cada grupo antes de revelar o gabarito.</li>
+      <li>Debate final sobre pistas ambíguas (a 16 e a 17 admitem mais de uma geração).</li>
+    </ul>
+
+    <h3>Encontro 3 — Produção e curadoria (50 min)</h3>
+    <ul>
+      <li>Equipes escolhem uma geração e montam um pequeno painel com: uma peça de vestuário, um sucesso musical, um filme ou série e uma propaganda da época.</li>
+      <li>Usar a aba <em>Galeria de mídias</em> como modelo de organização dos campos.</li>
+      <li>Apresentação curta (3 min) com foco no porquê da escolha, não só no "o que".</li>
+    </ul>
+
+    <h3>Critérios de avaliação sugeridos</h3>
+    <table class="legenda">
+      <thead><tr><th>Critério</th><th>O que observar</th><th>Peso sugerido</th></tr></thead>
+      <tbody>
+        <tr><td>Fundamentação</td><td>Relaciona a escolha a marco cultural, econômico ou tecnológico</td><td>40%</td></tr>
+        <tr><td>Precisão</td><td>Cita datas, títulos e nomes corretamente, com fonte</td><td>30%</td></tr>
+        <tr><td>Clareza</td><td>Apresentação objetiva e organizada</td><td>20%</td></tr>
+        <tr><td>Participação</td><td>Contribuição no debate e no desafio</td><td>10%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="rodape">
+    Material didático — Gerações e seus marcos culturais. Ajuste faixas, pistas e mídias conforme a fonte que sua instituição adotar.
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ------------------------- DADOS DAS GERAÇÕES ------------------------- */
+  var geracoes = [
+    {
+      id:"silenciosa", nome:"Geração Silenciosa", faixa:"cerca de 1928 – 1945", cor:"#6b6f76",
+      marcos:"Pós-guerra, reconstrução e instituições fortes.",
+      pontos:[
+        "Valorização da estabilidade, da poupança e do respeito às instituições.",
+        "Comunicação formal, cartas e o rádio como mídia central.",
+        "Forte vínculo com religião, família extensa e hierarquia social."
+      ]
+    },
+    {
+      id:"boomers", nome:"Baby Boomers", faixa:"1946 – 1964", cor:"#8a5a00",
+      marcos:"Explosão populacional do pós-guerra, TV, vinil e festivais.",
+      pontos:[
+        "Valorizam trabalho duro, carreira tradicional e consumo em loja física.",
+        "Protagonizaram as revoluções comportamentais das décadas de 1960 e 1970.",
+        "Cresceram com a TV como mídia de massa e os discos de vinil."
+      ]
+    },
+    {
+      id:"x", nome:"Geração X", faixa:"1965 – 1980", cor:"#2f6b4f",
+      marcos:"Fim da Guerra Fria, computador pessoal, videocassete e rádio FM.",
+      pontos:[
+        "Tendência à independência e à pragmática: aprendem sozinhos.",
+        "Vivência da transição entre o maximalismo dos anos 1980 e o grunge dos anos 1990.",
+        "Locadoras, fitas cassete e a chegada da internet discada."
+      ]
+    },
+    {
+      id:"y", nome:"Geração Y / Millennials", faixa:"1981 – 1996", cor:"#2f4f8f",
+      marcos:"Popularização da internet, celular, MSN/Orkut e mídias graváveis.",
+      pontos:[
+        "Valorizam propósito, flexibilidade e experiências.",
+        "Viveram a era pré-streaming: download, CD gravado e Discman.",
+        "Acompanharam o cinema de grandes franquias literárias dos anos 2000."
+      ]
+    },
+    {
+      id:"z", nome:"Geração Z / Zoomers", faixa:"1997 – 2010/2012", cor:"#7a3f8f",
+      marcos:"Smartphone, redes sociais, vídeos curtos e algoritmos.",
+      pontos:[
+        "Nativos digitais com forte consumo guiado por recomendações.",
+        "Atenção a pautas ambientais, saúde mental e equilíbrio de vida.",
+        "Conforto no vestir, moda sustentável e skincare aprendido em vídeos curtos."
+      ]
+    },
+    {
+      id:"alpha", nome:"Geração Alpha", faixa:"a partir de 2010/2012", cor:"#a83232",
+      marcos:"Telas sensíveis ao toque, assistentes virtuais e IA generativa.",
+      pontos:[
+        "Filhos dos Millennials, hiperconectados desde cedo.",
+        "Aprendem a deslizar o dedo antes de aprender a ler.",
+        "Convivência com assistentes de voz e IA como rotina desde a infância."
+      ]
+    },
+    {
+      id:"beta", nome:"Geração Beta", faixa:"a partir de 2025", cor:"#4a3f8f",
+      marcos:"Pós-pandemia, automação ampliada e desafios climáticos.",
+      pontos:[
+        "Primeira geração que nasce com IA e automação como pano de fundo estrutural.",
+        "Enfrenta a agenda climática como pauta central, não como tema periférico.",
+        "Ainda em formação: os marcos culturais serão definidos nas próximas décadas."
+      ]
+    }
+  ];
+
+  /* ------------------------------ PISTAS ------------------------------- */
+  var pistas = [
+    { tema:"Moda", texto:"Meu maior medo era que a calça jeans de cintura baixíssima mostrasse demais quando eu sentava. Para sair de casa, eu passava chapinha no cabelo até ele ficar impecavelmente liso e colocava presilhas de borboleta. Quem sou eu?", resposta:"y", justificativa:"A estética Y2K (anos 2000) popularizou a cintura ultrabaixa, o alisamento capilar intenso e os acessórios coloridos." },
+    { tema:"Moda", texto:"Aposentei o jeans apertado e adotei calças wide leg ou cargo bem largas. Gosto de garimpar peças únicas em brechós, defendo o movimento body positive e tenho uma rotina rigorosa de skincare que aprendi em vídeos curtos. Quem sou eu?", resposta:"z", justificativa:"Prioriza o conforto (oversized), a sustentabilidade na moda e o cuidado com a pele." },
+    { tema:"Moda", texto:"Na adolescência, eu usava ombreiras gigantes, leggings coloridas e cabelo armado com laquê. Mas, poucos anos depois, rasguei meu jeans, calcei um coturno pesado e amarrei uma camisa xadrez de flanela na cintura. Quem sou eu?", resposta:"x", justificativa:"Viveu a transição entre o maximalismo colorido dos anos 1980 e o visual despojado do grunge nos anos 1990." },
+    { tema:"Moda", texto:"Choquei meus pais quando a minissaia chegou às vitrines. Depois, adotei calças boca de sino, estampas psicodélicas em tie-dye e deixei o cabelo crescer livremente como símbolo de paz e amor. Quem sou eu?", resposta:"boomers", justificativa:"Protagonistas das revoluções comportamentais das décadas de 1960 e 1970." },
+    { tema:"Música", texto:"Eu deixava o computador ligado a madrugada inteira baixando uma música de cada vez no LimeWire ou eMule, torcendo para não vir um vírus. Depois, gravava tudo em um CD virgem para ouvir no meu Discman. Quem sou eu?", resposta:"y", justificativa:"Viveu a era pré-streaming, da pirataria digital e das mídias físicas graváveis." },
+    { tema:"Música", texto:"Eu ficava com o dedo preparado no botão REC do rádio para gravar minha música favorita da Legião Urbana ou do Nirvana sem a voz do locutor. Quando a fita enrolava, eu salvava tudo usando uma caneta BIC. Quem sou eu?", resposta:"x", justificativa:"O rádio FM e as fitas cassete eram as formas principais de consumir e colecionar música nos anos 1980 e 1990." },
+    { tema:"Música", texto:"Eu ouço K-pop, trap e Billie Eilish, mas também sei cantar clássicos dos Tribalistas ou do Tim Maia porque viralizaram em dancinhas ou áudios de 15 segundos no meu feed. Quem sou eu?", resposta:"z", justificativa:"O consumo musical é guiado por algoritmos e redes sociais, que misturam lançamentos com sucessos antigos." },
+    { tema:"Música", texto:"Eu guardava dinheiro para comprar LPs de vinil dos Beatles, Elis Regina ou Roberto Carlos. Acompanhei o nascimento da Jovem Guarda e os grandes festivais de música transmitidos na televisão. Quem sou eu?", resposta:"boomers", justificativa:"Viveu o auge dos discos de vinil e dos festivais da canção na TV brasileira." },
+    { tema:"Cinema", texto:"Eu cresci esperando minha carta de Hogwarts chegar por uma coruja e fui ao cinema na estreia de O Senhor dos Anéis e Meninas Malvadas. Para mim, Leonardo DiCaprio e Emma Watson são ícones absolutos. Quem sou eu?", resposta:"y", justificativa:"Acompanhou no cinema o lançamento das maiores franquias literárias dos anos 2000." },
+    { tema:"Cinema", texto:"Sexta-feira à noite era dia de ir à locadora escolher fitas VHS para o fim de semana, mas eu precisava lembrar de rebobinar tudo antes de devolver no domingo para não pagar multa. Adorava De Volta para o Futuro e Clube dos Cinco. Quem sou eu?", resposta:"x", justificativa:"O hábito de frequentar locadoras e os filmes juvenis dos anos 1980 marcam essa geração." },
+    { tema:"Cinema", texto:"Não preciso esperar uma semana pelo próximo episódio da minha série favorita porque maratono tudo no streaming. Meus atores favoritos incluem Zendaya, Tom Holland e Jenna Ortega. Quem sou eu?", resposta:"z", justificativa:"Cresceu com o modelo sob demanda e com o auge do universo de super-heróis no cinema." },
+    { tema:"Cinema", texto:"Aprendi a deslizar o dedo na tela de um tablet antes mesmo de aprender a ler. Meus filmes favoritos são animações como Frozen e Super Mario Bros., e passo horas assistindo a outros jogadores no YouTube. Quem sou eu?", resposta:"alpha", justificativa:"Nativos digitais completos, habituados a telas sensíveis ao toque e vídeos sob demanda desde a primeira infância." },
+    { tema:"Tecnologia", texto:"Eu ficava entrando e saindo do MSN Messenger só para a pessoa que eu gostava ver minha janela subir no canto da tela, ou apertava o botão de 'chamar atenção' para tremer o monitor dela. Quem sou eu?", resposta:"y", justificativa:"O MSN e o Orkut definiram a socialização adolescente nos anos 2000." },
+    { tema:"Livros", texto:"Eu compro livros indicados por criadores de conteúdo na internet e adoro chorar lendo romances como É Assim que Acaba ou mergulhar em fantasias cheias de reviravoltas. Quem sou eu?", resposta:"z", justificativa:"O BookTok transformou a leitura em fenômeno social e impulsionou vendas de ficção jovem." },
+    { tema:"Livros", texto:"Minha leitura favorita tem ilustrações divertidas, como Diário de um Banana, ou guias de estratégias para construir mundos no Minecraft e explorar jogos no Roblox. Quem sou eu?", resposta:"alpha", justificativa:"O lazer e a leitura dessa geração estão profundamente conectados aos jogos digitais interativos." },
+    { tema:"Costumes", texto:"Para marcar de sair com meus amigos, eu ligava para o telefone fixo da casa deles e precisava falar com os pais primeiro. Se eu não soubesse o número, procurava em um livro gigante de páginas amarelas. Quem sou eu?", resposta:"x", justificativa:"Muito marcante na adolescência da Geração X, antes dos celulares. Também se aplica aos Baby Boomers." },
+    { tema:"Costumes", texto:"Quando eu tinha trabalho de escola, precisava pesquisar nos volumes pesados da enciclopédia Barsa na estante de casa ou ir à biblioteca. No tempo livre, a rua era o nosso principal ponto de encontro. Quem sou eu?", resposta:"boomers", justificativa:"Antes da internet, o acesso à informação era físico e o lazer era majoritariamente presencial. Também se aplica ao início da Geração X." },
+    { tema:"Tecnologia", texto:"Para mim, conversar com assistentes de voz na sala de casa e usar inteligência artificial para tirar dúvidas ou criar imagens faz parte da rotina normal desde a infância. Quem sou eu?", resposta:"alpha", justificativa:"É a primeira geração que cresce convivendo com assistentes virtuais e IA generativa como tecnologias cotidianas." }
+  ];
+
+  /* ------------------------- GALERIA DE MÍDIAS ------------------------- */
+  /* tipoLink: "yt" abre busca no YouTube; "gimg" abre busca no Google Imagens
+     com filtro safe=active. linkUrl permite fixar uma página específica. */
+  var blocosMidia = [
+    { titulo:"Geração Silenciosa", tag:"1928–1945", cor:"#6b6f76",
+      desc:"Rádio, cinejornais e o cinema como grande entretenimento de massa.",
+      slots:[
+        { rotulo:"Trailer de filme", busca:"trailer Casablanca 1942 legendado", nota:"Alternativa: E o Vento Levou (1939)", tipoLink:"yt" },
+        { rotulo:"Propaganda", busca:"comercial rádio anos 1940 Brasil", nota:"Anúncio de revista ou transmissão radiofônica", tipoLink:"yt" },
+        { rotulo:"Personalidade", busca:"Carmen Miranda 1940 retrato", nota:"Foto de artista ou líder da época", tipoLink:"gimg" },
+        { rotulo:"Música", busca:"samba canção 1940 disco 78 rotações", nota:"Gravação em disco de 78 rotações", tipoLink:"yt" }
+      ]
+    },
+    { titulo:"Baby Boomers", tag:"1946–1964", cor:"#8a5a00",
+      desc:"Vinil, festivais de música na TV e a explosão da cultura jovem.",
+      slots:[
+        { rotulo:"Trailer de filme", busca:"trailer Juventude Transviada 1955 legendado", nota:"Rebel Without a Cause — James Dean", tipoLink:"yt" },
+        { rotulo:"Apresentação musical", busca:"Jovem Guarda programa TV Record 1965", nota:"Números de TV da Jovem Guarda", tipoLink:"yt" },
+        { rotulo:"Propaganda", busca:"comercial TV brasileira anos 1960", nota:"Comercial de TV dos anos 1960", tipoLink:"yt" },
+        { rotulo:"Personalidade", busca:"Roberto Carlos 1966 retrato", nota:"Foto de cantor ou apresentador de festivais", tipoLink:"gimg" }
+      ]
+    },
+    { titulo:"Geração X", tag:"1965–1980", cor:"#2f6b4f",
+      desc:"Videocassete, locadora, rádio FM e a virada do grunge.",
+      slots:[
+        { rotulo:"Trailer de filme", busca:"trailer De Volta para o Futuro 1985 legendado", nota:"Alternativa: Clube dos Cinco (1985)", tipoLink:"yt" },
+        { rotulo:"Clipe musical", busca:"clipe Legião Urbana Tempo Perdido 1986", nota:"MTV e videoclipes dos anos 1980", tipoLink:"yt" },
+        { rotulo:"Propaganda", busca:"comercial locadora VHS anos 80", nota:"Comercial de videocassete ou locadora", tipoLink:"yt" },
+        { rotulo:"Personalidade", busca:"Nirvana 1991 retrato", nota:"Foto de banda ou ator dos anos 1980/90", tipoLink:"gimg" }
+      ]
+    },
+    { titulo:"Geração Y / Millennials", tag:"1981–1996", cor:"#2f4f8f",
+      desc:"MSN, Orkut, download e cinema de grandes franquias.",
+      slots:[
+        { rotulo:"Trailer de filme", busca:"trailer Harry Potter e a Pedra Filosofal 2001 legendado", nota:"Alternativa: O Senhor dos Anéis (2001)", tipoLink:"yt" },
+        { rotulo:"Clipe musical", busca:"clipe Evanescence Bring Me to Life 2003", nota:"Videoclipes do início dos anos 2000", tipoLink:"yt" },
+        { rotulo:"Propaganda", busca:"comercial internet discada Brasil anos 2000", nota:"Comercial de operadora de internet ou celular", tipoLink:"yt" },
+        { rotulo:"Personalidade", busca:"Daniel Radcliffe 2002 retrato", nota:"Personalidade dos anos 2000 — cinema, música ou esporte", tipoLink:"gimg" }
+      ]
+    },
+    { titulo:"Geração Z / Zoomers", tag:"1997–2010/2012", cor:"#7a3f8f",
+      desc:"Streaming, vídeos curtos, redes sociais e BookTok.",
+      slots:[
+        { rotulo:"Série ou filme", busca:"trailer Homem-Aranha De Volta ao Lar 2017", nota:"Universo de super-heróis e séries de streaming", tipoLink:"yt" },
+        { rotulo:"Clipe ou vídeo curto", busca:"trend TikTok Billie Eilish 2020", nota:"Áudio viral em rede social", tipoLink:"yt" },
+        { rotulo:"Personalidade", busca:"Tom Holland 2019 retrato", nota:"Nomes do cinema e da música contemporâneos", tipoLink:"gimg" },
+        { rotulo:"Movimento", busca:"BookTok reportagem leitura jovens", nota:"BookTok, moda sustentável ou skincare", tipoLink:"yt" }
+      ]
+    },
+    { titulo:"Geração Alpha", tag:"a partir de 2010/2012", cor:"#a83232",
+      desc:"Telas ao toque, animações infantis, jogos e YouTube para crianças.",
+      slots:[
+        { rotulo:"Animação", busca:"trailer Frozen 2013 dublado", nota:"Super Mario Bros. Filme (2023) também vale", tipoLink:"yt" },
+        { rotulo:"Jogo", busca:"Minecraft trailer oficial", nota:"O Roblox também vale para essa faixa", tipoLink:"yt" },
+        { rotulo:"Propaganda", busca:"comercial tablet infantil Alexa", nota:"Comercial de tablet ou assistente de voz", tipoLink:"yt" },
+        { rotulo:"Canal", busca:"canal infantil YouTube vídeos sob demanda", nota:"Canal infantil de vídeos sob demanda", tipoLink:"yt" }
+      ]
+    },
+    { titulo:"Geração Beta", tag:"a partir de 2025", cor:"#4a3f8f",
+      desc:"Marcos ainda em construção: pós-pandemia, IA e agenda climática.",
+      slots:[
+        { rotulo:"Referência tecnológica", busca:"lançamento assistente IA 2025", nota:"Conferir data antes de exibir", tipoLink:"yt" },
+        { rotulo:"Pauta climática", busca:"reportagem crise climática 2025", nota:"Campanha ou reportagem sobre clima", tipoLink:"yt" },
+        { rotulo:"Propaganda", busca:"comercial automação robótica 2025", nota:"Campanha de automação ou tecnologia do período", tipoLink:"yt" },
+        { rotulo:"Observação", busca:"tendências geração beta 2025", nota:"Espaço aberto para registrar marcos que forem surgindo", tipoLink:"yt" }
+      ]
+    }
+  ];
+
+  var sugestoes = [
+    { titulo:"Moda e beleza", texto:"Cintura baixa e chapinha (anos 2000); oversized e brechó (Geração Z); ombreira e flanela (Geração X); minissaia e boca de sino (Boomers)." },
+    { titulo:"Música", texto:"Vinil e festivais de TV (Boomers); rádio FM e fita cassete (Geração X); download, CD gravado e Discman (Millennials); algoritmos e vídeos curtos (Geração Z)." },
+    { titulo:"Cinema e séries", texto:"Locadora e VHS (Geração X); estreias de grandes franquias literárias (Millennials); streaming e maratonas (Geração Z); animações e telas ao toque (Alpha)." },
+    { titulo:"Tecnologia e convivência", texto:"Telefone fixo e lista telefônica (Geração X e Boomers); MSN e Orkut (Millennials); assistentes de voz e IA (Alpha); automação como pano de fundo (Beta)." }
+  ];
+
+  /* -------------------------- RENDER: VISÃO --------------------------- */
+  function montarVisao(){
+    var alvo = document.getElementById("grade-visao");
+    var html = "";
+    geracoes.forEach(function(g){
+      html += '<article class="card-geracao" style="--cor:'+g.cor+'">';
+      html += '<h3>'+g.nome+' <span class="faixa">'+g.faixa+'</span></h3>';
+      html += '<p class="marcos">'+g.marcos+'</p>';
+      html += '<ul>';
+      g.pontos.forEach(function(p){ html += '<li>'+p+'</li>'; });
+      html += '</ul></article>';
+    });
+    alvo.innerHTML = html;
+  }
+
+  /* --------------------------- RENDER: MÍDIA --------------------------- */
+  function escapar(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function urlBusca(slot){
+    if(slot.linkUrl) return slot.linkUrl;
+    var q = encodeURIComponent(slot.busca);
+    if(slot.tipoLink === "gimg"){
+      return "https://www.google.com/search?tbm=isch&safe=active&q=" + q;
+    }
+    return "https://www.youtube.com/results?search_query=" + q;
+  }
+
+  function rotuloFonte(slot){
+    if(slot.tipoLink === "gimg") return "Google Imagens";
+    return "YouTube";
+  }
+
+  function montarMidia(){
+    var alvo = document.getElementById("blocos-midia");
+    var html = "";
+    blocosMidia.forEach(function(b, bi){
+      html += '<article class="bloco-epoca" style="--cor:'+b.cor+'">';
+      html += '<h3>'+b.titulo+' <span class="tag">'+b.tag+'</span></h3>';
+      html += '<p class="descricao">'+b.desc+'</p>';
+      html += '<div class="grade-midia">';
+      b.slots.forEach(function(s, si){
+        var id = "c"+bi+"_"+si;
+        var url = urlBusca(s);
+        html += '<div class="slot-midia">';
+        html += '<span class="rotulo">'+s.rotulo+'</span>';
+        html += '<div class="campo-busca">';
+        html += '<input type="text" id="'+id+'" value="'+escapar(s.busca)+'" aria-label="Termo de busca para '+escapar(s.rotulo)+'">';
+        html += '<button class="btn-mini" type="button" data-alvo="'+id+'" data-termo="'+escapar(s.busca)+'">Copiar</button>';
+        html += '</div>';
+        html += '<div class="referencia">';
+        html += '<span>'+escapar(s.nota)+'</span>';
+        html += '<span>·</span>';
+        html += '<a href="'+url+'" target="_blank" rel="noopener">Abrir no '+rotuloFonte(s)+' →</a>';
+        html += '</div>';
+        html += '</div>';
+      });
+      html += '</div></article>';
+    });
+    alvo.innerHTML = html;
+
+    Array.prototype.slice.call(alvo.querySelectorAll(".btn-mini")).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var termo = btn.getAttribute("data-termo");
+        var fn = function(){ marcarCopiado(btn); };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(termo).then(fn, fn);
+        } else {
+          var input = document.getElementById(btn.getAttribute("data-alvo"));
+          if(input){ input.select(); }
+          try{ document.execCommand("copy"); }catch(e){}
+          fn();
+        }
+      });
+    });
+
+    var alvoSug = document.getElementById("grade-sugestoes");
+    var hs = "";
+    sugestoes.forEach(function(s){
+      hs += '<article class="card-geracao"><h3>'+s.titulo+'</h3><p class="marcos" style="font-size:.92rem;color:var(--ink)">'+s.texto+'</p></article>';
+    });
+    alvoSug.innerHTML = hs;
+  }
+
+  function marcarCopiado(btn){
+    var rotulo = btn.textContent;
+    btn.textContent = "Copiado";
+    btn.classList.add("feito");
+    setTimeout(function(){
+      btn.textContent = rotulo;
+      btn.classList.remove("feito");
+    }, 1400);
+  }
+
+  /* --------------------------- RENDER: GABARITO ------------------------ */
+  function nomeGeracao(id){
+    for(var i=0;i<geracoes.length;i++){ if(geracoes[i].id===id) return geracoes[i].nome; }
+    return id;
+  }
+
+  function montarTabelaGabarito(){
+    var tb = document.querySelector("#tabela-gabarito tbody");
+    var html = "";
+    pistas.forEach(function(p,i){
+      html += '<tr><td>'+(i+1)+'</td><td>'+p.tema+'</td><td><strong>'+nomeGeracao(p.resposta)+'</strong></td><td>'+p.justificativa+'</td></tr>';
+    });
+    tb.innerHTML = html;
+  }
+
+  /* ----------------------------- NAVEGAÇÃO ----------------------------- */
+  var botoesAba = Array.prototype.slice.call(document.querySelectorAll("nav.abas button"));
+  botoesAba.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      botoesAba.forEach(function(b){ b.setAttribute("aria-selected","false"); });
+      btn.setAttribute("aria-selected","true");
+      document.querySelectorAll("section.painel").forEach(function(s){ s.classList.remove("ativo"); });
+      document.getElementById(btn.getAttribute("data-painel")).classList.add("ativo");
+      window.scrollTo({ top:0, behavior:"smooth" });
+    });
+  });
+
+  /* ------------------------------ DESAFIO ------------------------------ */
+  var ordem = [];
+  var indice = 0;
+  var acertos = 0;
+  var respondida = false;
+
+  function embaralhar(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function reiniciarJogo(){
+    ordem = embaralhar(pistas.map(function(_,i){ return i; }));
+    indice = 0;
+    acertos = 0;
+    document.getElementById("fim-jogo").classList.remove("mostrar");
+    document.querySelector(".painel-desafio").style.display = "";
+    document.getElementById("tabela-gabarito").parentElement.style.display = "";
+    document.getElementById("placar").textContent = "0 acertos";
+    renderPista();
+  }
+
+  function renderPista(){
+    respondida = false;
+    var idx = ordem[indice];
+    var p = pistas[idx];
+
+    document.getElementById("pista-num").textContent = "Pista " + (indice+1) + " · " + p.tema;
+    document.getElementById("pista-conteudo").textContent = p.texto;
+    document.getElementById("contador").textContent = "Pista " + (indice+1) + " de " + pistas.length;
+
+    var prog = document.getElementById("progresso");
+    prog.style.width = Math.round((indice/pistas.length)*100) + "%";
+
+    var opts = document.getElementById("opcoes");
+    opts.innerHTML = "";
+    var opcoes = embaralhar(geracoes.filter(function(g){ return g.id !== "silenciosa"; }));
+    opcoes.forEach(function(g){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = g.nome;
+      b.setAttribute("data-id", g.id);
+      b.addEventListener("click", function(){ responder(g.id); });
+      opts.appendChild(b);
+    });
+
+    var gab = document.getElementById("gabarito");
+    gab.classList.remove("mostrar");
+    gab.innerHTML = "";
+
+    document.getElementById("btn-proxima").disabled = true;
+  }
+
+  function responder(escolha){
+    if(respondida) return;
+    respondida = true;
+    var idx = ordem[indice];
+    var p = pistas[idx];
+    var certo = escolha === p.resposta;
+
+    if(certo){
+      acertos++;
+      document.getElementById("placar").textContent = acertos + (acertos===1?" acerto":" acertos");
+    }
+
+    var botoes = Array.prototype.slice.call(document.querySelectorAll("#opcoes button"));
+    botoes.forEach(function(b){
+      b.disabled = true;
+      var id = b.getAttribute("data-id");
+      if(id === p.resposta) b.classList.add("certa");
+      else if(id === escolha) b.classList.add("errada");
+      else b.classList.add("neutra");
+    });
+
+    var gab = document.getElementById("gabarito");
+    gab.innerHTML = "<strong>" + (certo ? "Acertou." : "Não foi essa.") + "</strong> Gabarito: <strong>" +
+      nomeGeracao(p.resposta) + "</strong>. " + p.justificativa;
+    gab.classList.add("mostrar");
+
+    document.getElementById("btn-proxima").disabled = false;
+  }
+
+  function proxima(){
+    indice++;
+    if(indice >= pistas.length){
+      finalizar();
+      return;
+    }
+    renderPista();
+  }
+
+  function finalizar(){
+    document.getElementById("progresso").style.width = "100%";
+    document.querySelector(".painel-desafio").style.display = "none";
+    document.getElementById("tabela-gabarito").parentElement.style.display = "none";
+    var fim = document.getElementById("fim-jogo");
+    fim.classList.add("mostrar");
+    document.getElementById("fim-nota").textContent = acertos + "/" + pistas.length;
+    var msg;
+    if(acertos === pistas.length) msg = "Gabaritou. Vale agora discutir as pistas ambíguas com a turma.";
+    else if(acertos >= 13) msg = "Ótimo desempenho. Reveja as pistas em que a resposta e a justificativa se confundiram.";
+    else if(acertos >= 8) msg = "Bom caminho. Retome a aba Visão geral e os marcos de cada geração.";
+    else msg = "Vale revisar os marcos econômicos e tecnológicos antes de tentar de novo.";
+    document.getElementById("fim-msg").textContent = msg;
+  }
+
+  /* ------------------------------- INIT -------------------------------- */
+  montarVisao();
+  montarMidia();
+  montarTabelaGabarito();
+
+  document.getElementById("btn-proxima").addEventListener("click", proxima);
+  document.getElementById("btn-reiniciar").addEventListener("click", reiniciarJogo);
+  document.getElementById("btn-jogar-de-novo").addEventListener("click", reiniciarJogo);
+
+  reiniciarJogo();
+})();
+</script>
+</body>
+</html>
